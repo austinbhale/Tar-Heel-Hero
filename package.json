@@ -5,8 +5,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "esbuild bundle=src/init.js how-to-play=src/how-to-play.js --bundle --format=esm --outdir=public/assets/js --servedir=. --serve=127.0.0.1:5501 --watch",
-    "build": "esbuild bundle=src/init.js how-to-play=src/how-to-play.js --bundle --format=esm --minify --outdir=public/assets/js",
+    "start": "esbuild bundle=src/init.js how-to-play=src/how-to-play.js stage=src/stage.js --bundle --format=esm --external:./stage.js --outdir=public/assets/js --servedir=. --serve=127.0.0.1:5501 --watch",
+    "build": "esbuild bundle=src/init.js how-to-play=src/how-to-play.js stage=src/stage.js --bundle --format=esm --external:./stage.js --minify --outdir=public/assets/js",
     "test": "node --test"
   },
   "repository": {

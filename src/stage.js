@@ -14,8 +14,9 @@ const darken = color => color.map(channel => Math.max(0, channel - DARKEN / 255)
 
 function labelTexture(text) {
     const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 128;
+    canvas.width = canvas.height = 512; // sharp on a 4K screen
     const pen = canvas.getContext('2d');
+    pen.scale(4, 4);
     pen.fillStyle = 'white';
     pen.textAlign = 'center';
     pen.textBaseline = 'middle';
@@ -53,8 +54,8 @@ export class Stage {
 
         this.addNeck();
         this.addRings(labels);
-        this.noteShape = new THREE.SphereGeometry(0.8, 8, 16, 0, 3, 0, 3);
-        this.capShape = new THREE.SphereGeometry(0.82, 16, 6, 0, 2 * Math.PI, 0, 0.5).rotateX(Math.PI / 2);
+        this.noteShape = new THREE.SphereGeometry(0.8, 32, 32, 0, 3, 0, 3);
+        this.capShape = new THREE.SphereGeometry(0.82, 48, 6, 0, 2 * Math.PI, 0, 0.5).rotateX(Math.PI / 2);
         this.tailShape = new THREE.BoxGeometry(0.45, 1, 0.1);
         this.white = new THREE.MeshBasicMaterial({ color: 0xffffff });
         this.colors = LANE_COLORS.slice(0, lanes).map(color => new THREE.MeshToonMaterial({ color }));
@@ -67,10 +68,13 @@ export class Stage {
     }
 
     showVenue(url) {
-        const smaller = { imageOrientation: 'flipY', resizeWidth: 2048, resizeQuality: 'high' };
-        return new THREE.ImageBitmapLoader().setOptions(smaller).loadAsync(url).then(picture => {
+        return new THREE.ImageBitmapLoader().loadAsync(url).then(picture => {
+            // Without mipmaps, which blur it. Turned over here, because older versions of Safari cannot do it while loading.
+            const map = Object.assign(new THREE.CanvasTexture(picture), { generateMipmaps: false, minFilter: THREE.LinearFilter, flipY: false });
+            map.repeat.y = -1;
+            map.offset.y = 1;
             this.venue.scale.set(1, picture.height / picture.width, 1);
-            Object.assign(this.venue.material, { map: new THREE.CanvasTexture(picture), visible: true, needsUpdate: true });
+            Object.assign(this.venue.material, { map, visible: true, needsUpdate: true });
             this.resize();
         }, () => {}); // the game works without it
     }
@@ -104,10 +108,10 @@ export class Stage {
         this.rings = Array.from({ length: this.lanes }, (_, lane) => {
             const color = new THREE.Color(LANE_COLORS[lane]);
             const dark = new THREE.Color(...darken(color.toArray()));
-            const ring = new THREE.Mesh(new THREE.RingGeometry(1, 1.1, 30), new THREE.MeshBasicMaterial({ color }));
-            const circle = new THREE.Mesh(new THREE.CircleGeometry(1, 32), new THREE.MeshBasicMaterial({ color: dark }));
+            const ring = new THREE.Mesh(new THREE.RingGeometry(1, 1.1, 96), new THREE.MeshBasicMaterial({ color }));
+            const circle = new THREE.Mesh(new THREE.CircleGeometry(1, 96), new THREE.MeshBasicMaterial({ color: dark }));
             const label = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshBasicMaterial({ map: labelTexture(labels[lane]), transparent: true }));
-            const glow = new THREE.Mesh(new THREE.RingGeometry(1, 1.25, 30), new THREE.MeshBasicMaterial({ color: 0xffffff, visible: false }));
+            const glow = new THREE.Mesh(new THREE.RingGeometry(1, 1.25, 96), new THREE.MeshBasicMaterial({ color: 0xffffff, visible: false }));
             label.position.z = glow.position.z = 0.01;
             ring.add(circle, label, glow);
             ring.rotation.x = -Math.PI / 4;

@@ -3,7 +3,6 @@ import { SongClock } from './clock.js';
 import { Judge, LEVELS, saveStats } from './gameplay.js';
 import { keyName, listenForLanes } from './input.js';
 import { playTone, stopTone } from './play-sound.js';
-import { Stage } from './stage.js';
 
 const LEAD_IN = 3.2;
 const COUNT_IN = 3;
@@ -32,6 +31,10 @@ export async function playGame({ song, lanes, venue, guitar, rate, offset, keys,
     if (!guitar) await prepareSound(song.audio, rate);
     const judge = new Judge(song.charts[lanes].filter(([time]) => time >= from), lanes);
     const labels = lanes === 1 ? ['Any'] : keys.map(keyName);
+    // Its own file, so that the menu does not wait for three.js. Firefox only downloads it again after a reload.
+    const { Stage } = await import('./stage.js').catch(() => {
+        throw new Error('Could not download the game. Check your connection, reload the page and try again.');
+    });
     const stage = new Stage({ lanes, travel: LEVELS[lanes].travel, labels, venue });
     await Promise.race([stage.venueShown, new Promise(resolve => setTimeout(resolve, 1000))]); // or the game would begin in the dark
     const clock = new SongClock({ audio: guitar ? null : audio, rate, offset: guitar ? 0 : offset, from: from - LEAD_IN, onBlocked: togglePause });
