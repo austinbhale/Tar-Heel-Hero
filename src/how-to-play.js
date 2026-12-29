@@ -29,7 +29,7 @@ const light = (lane, on) => ovals.filter(oval => placeOf(oval) === lane).forEach
 for (const oval of ovals) {
     const label = document.createElement('span');
     label.textContent = name(placeOf(oval));
-    label.style.fontSize = `${Math.min(1, 2.5 / label.textContent.length)}em`; // so that "Space" fits
+    label.style.fontSize = `${Math.min(1, 2.2 / label.textContent.length)}em`; // so that "Space" fits
     oval.replaceChildren(label);
 }
 

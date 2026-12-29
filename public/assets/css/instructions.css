@@ -25,6 +25,7 @@ td {
     border-radius: 50%;
     background-color: color-mix(in srgb, var(--color) 30%, black);
     color: white;
+    font-family: sans-serif;
     line-height: 1;
     cursor: pointer;
     touch-action: none;
@@ -53,7 +54,7 @@ td {
 
 .oval:nth-child(4),
 .lane:nth-child(4) {
-    --color: #0000FF;
+    --color: #66A3FF;
 }
 
 .oval:nth-child(5),

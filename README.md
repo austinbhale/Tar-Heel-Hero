@@ -9,7 +9,7 @@ Guitar Hero inspired game designed to be accessible for all individuals!
 * Used Vanilla JS and HTML/CSS for the menu and additional game features.
 
 ### Run It
-You need [Node.js](https://nodejs.org) 22 or newer.
+You need [Node.js](https://nodejs.org) 22.15 or newer.
 
 ```
 npm ci          # once, to download the tools

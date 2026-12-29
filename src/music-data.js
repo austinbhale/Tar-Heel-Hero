@@ -52,8 +52,10 @@ async function download(url) {
     return response;
 }
 
+let builtIn;
+
 export async function listSongs() {
-    const builtIn = await (await download(`${FOLDER}index.json`)).json();
+    builtIn ??= await (await download(`${FOLDER}index.json`)).json();
     try {
         for (const song of await withSongs('readonly', songs => songs.getAll())) added.set(song.id, song);
     } catch {

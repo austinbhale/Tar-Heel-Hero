@@ -10,14 +10,14 @@ function listen(t, { lanes = 3, onButton = false } = {}) {
     const stage = { canvas: new EventTarget(), laneAt: () => 0, zoomBy: () => log.push('zoom') };
     listenForLanes({
         lanes, stage, keys: ['a', 's', 'd', 'f', 'g'], buttons: [0, 1, 3, 2, 4],
-        onDown: lane => log.push(`down ${lane}`), onUp: lane => log.push(`up ${lane}`), onPause: () => log.push('pause'),
+        onDown: (lane, moment, byKey) => log.push(`down ${lane}${byKey ? '' : ' by hand'}`), onUp: lane => log.push(`up ${lane}`), onPause: () => log.push('pause'),
     });
     const send = type => (key, code = '', repeat = false) => {
         const event = Object.assign(new Event(type, { cancelable: true }), { key, code, repeat });
         window.dispatchEvent(event);
         return event;
     };
-    return { log, press: send('keydown'), release: send('keyup') };
+    return { log, press: send('keydown'), release: send('keyup'), canvas: stage.canvas };
 }
 
 test('a held key is one press, and one release when it is let go', t => {
@@ -27,6 +27,25 @@ test('a held key is one press, and one release when it is let go', t => {
     press('s', 'KeyS', true);
     release('s', 'KeyS');
     assert.deepEqual(log, ['down 1', 'up 1']);
+});
+
+test('the game hears whether a press came from a key', t => {
+    const { log, press, canvas } = listen(t);
+    press('s', 'KeyS');
+    canvas.dispatchEvent(Object.assign(new Event('pointerdown'), { button: 0, pointerId: 1 }));
+    assert.deepEqual(log, ['down 1', 'down 0 by hand']);
+});
+
+test('the click of a screen reader is a whole press, but only with one lane', t => {
+    const click = (canvas, detail) => canvas.dispatchEvent(Object.assign(new Event('click'), { detail }));
+    const one = listen(t, { lanes: 1 });
+    click(one.canvas, 1); // the end of a real click, which was heard as a touch already
+    assert.deepEqual(one.log, []);
+    click(one.canvas, 0);
+    assert.deepEqual(one.log, ['down 0 by hand', 'up 0']);
+    const three = listen(t);
+    click(three.canvas, 0);
+    assert.deepEqual(three.log, []);
 });
 
 test('holding Escape pauses once', t => {

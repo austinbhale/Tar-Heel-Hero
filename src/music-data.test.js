@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { exportSong, readChart, readSongFile } from './music-data.js';
+import { exportSong, listSongs, readChart, readSongFile } from './music-data.js';
 
 const root = new URL('../', import.meta.url);
 const chart = charts => ({ title: 'T', artist: 'A', beats: [0, 1], charts: { 1: [], 2: [], 3: [], 4: [], 5: [], ...charts } });
@@ -35,6 +35,14 @@ test('a song saved as a file comes back the same', async t => {
     assert.deepEqual({ ...back, audio: null }, { ...song, audio: null });
     assert.equal(back.audio.type, 'audio/mpeg');
     assert.deepEqual([...new Uint8Array(await back.audio.arrayBuffer())], [0, 255, 7]);
+});
+
+test('the list of songs is still there when the connection is lost', async t => {
+    const songs = [{ id: 'a', title: 'A' }];
+    t.mock.method(globalThis, 'fetch', () => Promise.reject(new TypeError()));
+    globalThis.fetch.mock.mockImplementationOnce(async () => Response.json(songs));
+    assert.deepEqual(await listSongs(), songs);
+    assert.deepEqual(await listSongs(), songs);
 });
 
 test('every listed song has a valid chart, its files, and notes to the end', async () => {

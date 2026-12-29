@@ -65,7 +65,7 @@ export async function editSong(song, { own, tryOut, lanes: difficulty, offset, k
     // Space and the arrows have their own jobs here, so if they are lane keys too, the usual letters take their place.
     const laneKeys = keys.some(key => [' ', 'arrowleft', 'arrowright'].includes(key)) ? [...'asdfg'] : keys;
     let candidates = song.candidates;
-    let notes = { beats: song.beats, charts: song.charts, moved: 0, busy: {} };
+    let notes = { beats: song.beats, charts: song.charts, moved: 0, busy: song.busy ?? {} };
     let lanes = Number(difficulty);
     let now = 0;
     let zoom = 140; // pixels per second
@@ -91,7 +91,7 @@ export async function editSong(song, { own, tryOut, lanes: difficulty, offset, k
     };
     const current = () => ({
         id, title: element('title').value.trim() || 'Untitled', artist: element('artist').value.trim(),
-        beats: notes.beats, charts: notes.charts, audio: song.audio,
+        beats: notes.beats, charts: notes.charts, busy: notes.busy, audio: song.audio,
         candidates: candidates?.map(note => ({ ...note, time: note.time + notes.moved })),
     });
 
@@ -329,12 +329,23 @@ export async function editSong(song, { own, tryOut, lanes: difficulty, offset, k
         }
     }
 
+    // Makes the note at the playhead one step longer or shorter.
+    function stretch(direction) {
+        const [time, , hold = 0] = rowAt(rows(), now) ?? [];
+        if (time === undefined) return;
+        const next = holdNote(rows(), time, nextStep(notes.beats, time + hold, step(), direction) - time);
+        if ((rowAt(next, time)[2] ?? 0) !== hold) changeRows(next);
+    }
+
     function show() {
-        const here = rowAt(rows(), now)?.[1] ?? [];
-        element('status').textContent = `${clockText(now)}, ${here.length ? `note in lane ${here.map(lane => lane + 1).join(' and ')}` : 'no note'}`;
+        const [, here = [], hold] = rowAt(rows(), now) ?? [];
+        const note = here.length ? `note in lane ${here.map(lane => lane + 1).join(' and ')}${hold ? `, ${hold} seconds long` : ''}` : 'no note';
+        element('status').textContent = `${clockText(now)}, ${note}`;
         element('count').textContent = `${rows().length} notes`;
-        element('undo').disabled = !history.length;
-        element('redo').disabled = !undone.length;
+        for (const [name, { length }] of [['undo', history], ['redo', undone]]) {
+            if (!length && document.activeElement === element(name)) canvas.focus(); // a button that is off loses the focus
+            element(name).disabled = !length;
+        }
         element('position').setAttribute('aria-valuetext', `${clockText(now)} of ${clockText(duration)}`);
         draw();
     }
@@ -442,10 +453,12 @@ export async function editSong(song, { own, tryOut, lanes: difficulty, offset, k
         if (command === 'z' && !typing) return act(shiftKey ? redo : undo);
         if (command === 'y' && !typing) return act(redo);
         if (key === 'Escape') {
-            element('menu').open = false;
+            const menu = element('menu');
+            if (menu.open) menu.firstElementChild.focus(); // or the focus would be lost with what is inside
+            menu.open = false;
             return stop();
         }
-        if (command || (target !== canvas && target !== document.body)) return;
+        if (command || ![canvas, page, document.body].includes(target)) return;
         if (lane >= 0) act(() => {
             if (repeat) return;
             const time = rowAt(rows(), now)?.[0] ?? snapped(now);
@@ -453,8 +466,11 @@ export async function editSong(song, { own, tryOut, lanes: difficulty, offset, k
             changeRows(toggleNote(rows(), time, lane));
         });
         else if (key === ' ') act(() => repeat || playOrStop());
-        else if (key === 'ArrowLeft') act(() => moveTo(nextStop(rows(), notes.beats, now, step(), -1)));
-        else if (key === 'ArrowRight') act(() => moveTo(nextStop(rows(), notes.beats, now, step(), 1)));
+        else if (key === 'ArrowLeft' || key === 'ArrowRight') act(() => {
+            const direction = key === 'ArrowLeft' ? -1 : 1;
+            if (shiftKey) stretch(direction);
+            else moveTo(nextStop(rows(), notes.beats, now, step(), direction));
+        });
         else if (key === 'Home') act(() => moveTo(0));
         else if (key === 'End') act(() => moveTo(duration));
     });
@@ -482,7 +498,7 @@ export async function editSong(song, { own, tryOut, lanes: difficulty, offset, k
         stop();
         page.inert = true;
         try {
-            await tryOut({ ...current(), id: undefined }, lanes, now < duration - 5 ? now : 0);
+            await tryOut({ ...current(), id: undefined, audio: toWav(samples, RATE) }, lanes, now < duration - 5 ? now : 0);
         } catch (error) {
             say(error.message);
         }

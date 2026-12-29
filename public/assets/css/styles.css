@@ -154,12 +154,13 @@ body>canvas {
     overflow: auto;
     background: url('../images/concert.jpeg') center / cover;
     color: #99badd;
+    outline: none;
 }
 
 .serv {
     display: flex;
     flex-wrap: wrap;
-    /* padding-left: 0; */
+    padding-top: 5px; /* room for the outline */
 }
 
 .serv li {
@@ -167,6 +168,12 @@ body>canvas {
     flex: 0 0 33.333333%;
     font-family: guitarHero;
     /* max-width: calc(33.333%); */
+    text-shadow: 0 0 4px black, 0 0 4px black, 0 0 8px black, 0 0 8px black, 0 0 16px black; /* for the bright photos */
+}
+
+/* A block, so that the outline goes around the whole heading. */
+.serv a {
+    display: inline-block;
 }
 
 .title {
@@ -182,6 +189,7 @@ body>canvas {
 
 .github a img {
     width: 43px;
+    filter: drop-shadow(0 0 3px black) drop-shadow(0 0 3px black);
 }
 
 .instructionsBtn {
@@ -448,7 +456,14 @@ dialog button:not(.enter) {
 kbd,
 #edit-keys {
     color: white;
-    font: inherit;
+    font-size: 0.85em;
+}
+
+/* Not in the usual font, where a D looks like a zero. */
+kbd,
+#edit-keys,
+.key-buttons button {
+    font-family: sans-serif;
 }
 
 dialog {
@@ -583,8 +598,15 @@ summary h3 {
     transform: translate(-50%, -50%);
     z-index: 1000;
     font-size: 24vw;
+    font-weight: bold;
+    color: white;
     text-shadow: -1px 0 #99badd, 0 1px #99badd, 1px 0 #99badd, 0 -1px #99badd;
     pointer-events: none;
+}
+
+/* While Quit shows, it says Paused. */
+#quit:not([hidden])~#countdown {
+    font-size: 12vw;
 }
 
 #judgement {
@@ -617,7 +639,7 @@ summary h3 {
 
 .song-list label {
     display: block;
-    padding: 5px;
+    padding: 5px 30px 5px 5px;
     border: solid black;
     border-width: 1px 0;
     color: white;
@@ -626,6 +648,16 @@ summary h3 {
 .song-list label:has(:checked),
 .venue-list label:has(:checked) {
     background-color: #663399bb;
+}
+
+/* For anyone who cannot see the tint. */
+.song-list label:has(:checked)::after,
+.venue-list label:has(:checked)::after {
+    content: '✓';
+    content: '✓' / '';
+    position: absolute;
+    top: 0;
+    right: 8px;
 }
 
 .song-list label:has(:focus),
@@ -941,6 +973,18 @@ hr {
     .bar > label,
     .bar > [role="group"] {
         order: 1;
+    }
+}
+
+/* In a low window, or when zoomed in, the whole score box would cover the first lanes. */
+@media (max-height: 450px) {
+    .game-features {
+        width: auto;
+        padding: 5px 12px;
+    }
+
+    .game-features > :not(#score-ctr) {
+        display: none;
     }
 }
 

@@ -4,7 +4,7 @@ import { measureDelay } from './calibrate.js';
 import { editSong } from './editor.js';
 import { playGame, unlockSound } from './game.js';
 import { topStats } from './gameplay.js';
-import { START, buttonOf, ignoreHeldKey, isPlayKey, keyName, watchControllers } from './input.js';
+import { START, buttonOf, ignoreHeldKey, isPlayKey, keyName, steer, watchControllers } from './input.js';
 import { isOwnSong, listSongs, loadSong, saveSong } from './music-data.js';
 import { loadGuitar } from './play-sound.js';
 import { settings, storeSettings } from './settings.js';
@@ -183,8 +183,26 @@ function changeKey(button, lane) {
     });
 }
 
+// A controller can use the menu too. The browser only shows it to the page after a first press.
+window.addEventListener('gamepadconnected', () => {
+    const controllers = watchControllers();
+    let wasFree = false;
+    if ([menu, document.body].includes(document.activeElement)) element('play-btn').focus();
+    requestAnimationFrame(function look() {
+        requestAnimationFrame(look);
+        const pressed = controllers().down.map(buttonOf);
+        const page = document.querySelector('dialog[open]') ?? menu;
+        const free = !menu.hidden && page.id !== 'calibration' && !menu.querySelector('.waiting, .recording');
+        // A press that has just closed something else is not meant for the menu.
+        if (free && wasFree) pressed.forEach(button => steer(page, button));
+        wasFree = free;
+    });
+}, { once: true });
+
 for (const name of ['lanes', 'rate', 'venue', 'offset']) if (settings[name]) fields[name].value = settings[name];
 element('keys').append(...keyButtons);
 showKeys();
 showChoice();
 attempt('', showSongs);
+// The page keys scroll only what has the focus, and one switch cannot get to Play by itself.
+if (document.activeElement === document.body) (fields.lanes.value === '1' ? element('play-btn') : menu).focus();

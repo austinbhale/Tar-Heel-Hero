@@ -8,7 +8,7 @@ export const LEVELS = {
     4: { travel: 2.7, window: 0.15 },
     5: { travel: 1.6, window: 0.12 },
 };
-export const LANE_COLORS = ['#00ff00', '#ff0000', '#ffff00', '#0000ff', '#ff7f00'];
+export const LANE_COLORS = ['#00ff00', '#ff0000', '#ffff00', '#66a3ff', '#ff7f00'];
 const PERFECT = 0.05;
 
 export class Judge {
@@ -93,7 +93,7 @@ export class Judge {
     }
 
     stats() {
-        const accuracy = Math.round(100 * this.hits / (this.notes.length || 1));
+        const accuracy = Math.floor(100 * this.hits / (this.notes.length || 1));
         const stars = 1 + [25, 50, 75, 90].filter(step => accuracy > step).length;
         return { score: this.score, accuracy, stars, notes: this.best };
     }

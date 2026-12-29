@@ -1,13 +1,12 @@
 // One play-through: keeps the clock, the rules, the stage and the screen together.
 import { SongClock } from './clock.js';
 import { Judge, LEVELS, saveStats } from './gameplay.js';
-import { keyName, listenForLanes } from './input.js';
+import { keyName, listenForLanes, steer } from './input.js';
 import { playTone, stopTone } from './play-sound.js';
 
 const LEAD_IN = 3.2;
 const COUNT_IN = 3;
 const IDLE = 10; // seconds of missed notes after which 1-Column Mode pauses: one switch cannot reach Pause
-const DIRECTIONS = [12, 13, 14, 15]; // controller buttons
 const WORDS = { perfect: 'Perfect!', good: 'Good' };
 
 const element = id => document.getElementById(id);
@@ -36,6 +35,8 @@ export async function playGame({ song, lanes, venue, guitar, rate, offset, keys,
         throw new Error('Could not download the game. Check your connection, reload the page and try again.');
     });
     const stage = new Stage({ lanes, travel: LEVELS[lanes].travel, labels, venue });
+    // A phone has no keys, and with a controller the letters would be wrong.
+    stage.showLabels(lanes === 1 || matchMedia('(pointer: fine)').matches);
     await Promise.race([stage.venueShown, new Promise(resolve => setTimeout(resolve, 1000))]); // or the game would begin in the dark
     const clock = new SongClock({ audio: guitar ? null : audio, rate, offset: guitar ? 0 : offset, from: from - LEAD_IN, onBlocked: togglePause });
     const lastNote = judge.notes.reduce((last, { time, hold }) => Math.max(last, time + hold), 0);
@@ -45,12 +46,18 @@ export async function playGame({ song, lanes, venue, guitar, rate, offset, keys,
     let wordUntil = 0;
     let shownScore;
     let missingSince; // when the first note after the last press was missed
+    let canRestart = false;
     let frame;
 
     const say = word => {
         element('judgement').textContent = word;
         wordUntil = performance.now() + 600;
     };
+
+    // Only when it changes, because screen readers say it every time it is written.
+    function tell(text) {
+        if (element('countdown').textContent !== text) element('countdown').textContent = text;
+    }
 
     function showScore() {
         const changed = `${judge.score} ${judge.streak}`;
@@ -65,11 +72,12 @@ export async function playGame({ song, lanes, venue, guitar, rate, offset, keys,
 
     const input = listenForLanes({
         lanes, keys, buttons, stage,
-        onDown(lane, moment) {
+        onDown(lane, moment, byKey) {
             // One switch cannot move to Resume or Play Again, so any press there chooses it.
-            if (state !== 'playing' && lanes === 1) document.activeElement.click();
+            if (state !== 'playing' && lanes === 1) document.activeElement.closest('button')?.click();
             if (state !== 'playing') return;
             stage.light(lane, true);
+            stage.showLabels(byKey || lanes === 1);
             if (guitar) playTone(lane);
             missingSince = undefined;
             const result = judge.press(lane, clock.at(moment));
@@ -96,7 +104,7 @@ export async function playGame({ song, lanes, venue, guitar, rate, offset, keys,
         }
         state = pausing ? 'paused' : 'counting';
         countingSince = performance.now();
-        element('countdown').textContent = '';
+        tell(pausing ? 'Paused' : '');
         element('pause').textContent = pausing ? 'Resume' : 'Pause';
         element('quit').hidden = !pausing;
         (pausing ? element('pause') : stage.canvas).focus();
@@ -104,7 +112,7 @@ export async function playGame({ song, lanes, venue, guitar, rate, offset, keys,
 
     function countIn(now) {
         const left = COUNT_IN - Math.max(0, Math.floor((now - countingSince) / 1000));
-        element('countdown').textContent = left > 0 ? left : '';
+        tell(left > 0 ? String(left) : '');
         if (left > 0) return;
         state = 'playing';
         missingSince = undefined;
@@ -122,23 +130,17 @@ export async function playGame({ song, lanes, venue, guitar, rate, offset, keys,
         element('end-screen').hidden = false;
         element('pause').hidden = true;
         // A moment later, so that a press meant for the last note does not start a new game.
-        setTimeout(() => element('again').focus(), 1500);
-    }
-
-    // On the pause and end screens, a controller's direction buttons go to the other button and the rest choose it.
-    function useController(button) {
-        const focused = document.activeElement;
-        if (!DIRECTIONS.includes(button)) return focused.click();
-        const [first, second] = (state === 'over' ? ['again', 'return'] : ['pause', 'quit']).map(element);
-        if (focused === first) second.focus();
-        else if (focused === second) first.focus();
+        setTimeout(() => {
+            element('again').focus();
+            canRestart = true;
+        }, 1500);
     }
 
     function onFrame(now) {
         frame = requestAnimationFrame(onFrame);
-        const waiting = state === 'paused' || state === 'over';
+        const screen = state === 'paused' ? 'features' : canRestart ? 'end-screen' : null;
         const [button] = input.poll();
-        if (waiting && lanes > 1 && button !== undefined) useController(button);
+        if (screen && lanes > 1 && button !== undefined) steer(element(screen), button);
         if (state === 'counting') countIn(now);
         if (state === 'playing') {
             const time = clock.tick(now);
@@ -173,8 +175,8 @@ export async function playGame({ song, lanes, venue, guitar, rate, offset, keys,
             if (document.hidden && (state === 'playing' || state === 'counting')) togglePause();
         });
         // A switch that clicks cannot move to Play Again either, and the results cover the canvas.
-        on(element('end-screen'), 'pointerdown', ({ button, target }) => {
-            if (lanes === 1 && button === 0 && !target.closest('button')) document.activeElement.click();
+        on(element('end-screen'), 'click', ({ target }) => {
+            if (lanes === 1 && canRestart && !target.closest('button')) resolve('again');
         });
         // Media keys and unplugged headphones can stop the sound too, and media keys can start it again.
         on(audio, 'pause', () => {
@@ -197,6 +199,7 @@ export async function playGame({ song, lanes, venue, guitar, rate, offset, keys,
     audio.removeAttribute('src');
     audio.load(); // forgets the recording, or a media key could play it in the menu
     element('pause').textContent = 'Pause';
+    tell('');
     for (const id of ['features', 'end-screen', 'quit']) element(id).hidden = true;
     return answer;
 }

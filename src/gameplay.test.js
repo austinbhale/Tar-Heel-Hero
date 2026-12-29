@@ -74,6 +74,12 @@ test('being steadily late on quick notes does not skip any', () => {
     assert.equal(judge.stats().accuracy, 100);
 });
 
+test('one miss in a long song is not 100%', () => {
+    const judge = new Judge(Array.from({ length: 300 }, (_, i) => [i, [0]]), 5);
+    judge.notes.slice(1).forEach(({ time }) => judge.press(0, time));
+    assert.equal(judge.stats().accuracy, 99);
+});
+
 test('holding a long note adds points, and letting go early costs nothing', () => {
     const played = releasedAt => {
         const judge = new Judge([[1, [0], 1]], 3);

@@ -21,7 +21,7 @@
 </head>
 
 <body>
-    <main id="main-menu" class="main-menu">
+    <main id="main-menu" class="main-menu" tabindex="-1">
         <ul class="serv">
             <li class="github"><a class="icon" href="https://github.com/austinbhale/Tar-Heel-Hero"
                     aria-label="Code on GitHub"><img src="public/assets/images/github.svg" alt=""></a></li>
@@ -37,7 +37,7 @@
                     <h2 aria-label="Main menu">MaiN MeNu</h2>
                 </a></li>
         </ul>
-        <form class="content-ctr" id="options" autocomplete="off">
+        <form class="content-ctr" id="options" autocomplete="off" onsubmit="return false">
             <h3 id="difficulty-title">Difficulty</h3>
             <hr>
             <div class="difficulty-list" role="radiogroup" aria-labelledby="difficulty-title">
@@ -195,7 +195,8 @@
             <p id="edit-message" class="message" role="alert"></p>
             <p id="edit-help">Click a lane to add a note, and click a note to remove it. Drag a note to move it, or drag its
                 right edge to make it longer. Scroll to move through the song.<br>Keyboard: Space plays, <kbd>←</kbd>
-                <kbd>→</kbd> step, and <span id="edit-keys"></span> add or remove a note.</p>
+                <kbd>→</kbd> step, or with Shift make a note shorter or longer, and <span id="edit-keys"></span> add or
+                remove a note.</p>
             <p id="edit-status" class="unseen" role="status"></p>
         </section>
     </main>
@@ -229,7 +230,7 @@
         </div>
         <button id="pause">Pause</button>
         <button id="quit" hidden>Quit</button>
-        <h1 id="countdown" role="status"></h1>
+        <p id="countdown" role="status"></p>
         <p id="judgement"></p>
         <div class="whole" id="meter" aria-hidden="true">
             <div class="ctr">

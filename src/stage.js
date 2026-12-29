@@ -20,7 +20,7 @@ function labelTexture(text) {
     pen.fillStyle = 'white';
     pen.textAlign = 'center';
     pen.textBaseline = 'middle';
-    pen.font = `${Math.min(90, 190 / text.length)}px "Odibee Sans", sans-serif`;
+    pen.font = `${Math.min(90, 190 / text.length)}px sans-serif`;
     pen.fillText(text, 64, 68, 120);
     return new THREE.CanvasTexture(canvas);
 }
@@ -117,8 +117,12 @@ export class Stage {
             ring.rotation.x = -Math.PI / 4;
             ring.position.copy(this.point(lane + 0.5, 1)).add(new THREE.Vector3(0, -0.1, 0.2));
             this.scene.add(ring);
-            return { ring, glow: glow.material };
+            return { ring, label, glow: glow.material };
         });
+    }
+
+    showLabels(on) {
+        for (const { label } of this.rings) label.visible = on;
     }
 
     // Only the rim lights up: flashing whole circles can trigger seizures when chords come quickly.
