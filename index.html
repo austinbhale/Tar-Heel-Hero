@@ -11,19 +11,20 @@
     <!-- Soft change from page to page. The browser looks for this before styles.css has loaded. -->
     <style>@view-transition { navigation: auto; }</style>
     <link rel="preload" href="public/assets/images/concert.jpeg" as="image">
-    <link rel="preload" href="public/assets/css/nightmare_hero_normal-webfont.woff" as="font" type="font/woff" crossorigin>
+    <link rel="preload" href="public/assets/fonts/nightmare_hero_normal-webfont.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="public/assets/fonts/odibee-sans.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="prefetch" href="public/assets/images/concert-red.jpeg">
-    <link href="https://fonts.googleapis.com/css?family=Odibee+Sans&display=swap" rel="stylesheet">
+    <link rel="prefetch" href="public/assets/js/stage.js" as="script">
     <link rel="stylesheet" href="public/assets/css/styles.css">
     <!-- remove for production -->
     <link rel="icon" href="data:;base64,iVBORw0KGgo=">
 </head>
 
 <body>
-    <main id="main-menu" class="main-menu">
+    <main id="main-menu" class="main-menu" tabindex="-1">
         <ul class="serv">
             <li class="github"><a class="icon" href="https://github.com/austinbhale/Tar-Heel-Hero"
-                    aria-label="Code on GitHub"><img src="public/assets/images/GitHub-Mark-64px.png" alt=""></a></li>
+                    aria-label="Code on GitHub"><img src="public/assets/images/github.svg" alt=""></a></li>
             <li class="title">
                 <a href="./">
                     <h1 aria-label="Tar Heel Hero">TaR HeeL HeRO</h1>
@@ -36,7 +37,7 @@
                     <h2 aria-label="Main menu">MaiN MeNu</h2>
                 </a></li>
         </ul>
-        <form class="content-ctr" id="options" autocomplete="off">
+        <form class="content-ctr" id="options" autocomplete="off" onsubmit="return false">
             <h3 id="difficulty-title">Difficulty</h3>
             <hr>
             <div class="difficulty-list" role="radiogroup" aria-labelledby="difficulty-title">
@@ -93,21 +94,21 @@
                     <img src="public/assets/images/random.jpg" alt=""> Random</label>
                 <label><input type="radio" name="venue" value="public/assets/images/concert.jpeg">
                     <img src="public/assets/images/thumbs/concert.jpg" alt=""> Debut Stage</label>
-                <label><input type="radio" name="venue" value="public/assets/images/the-big-stage.jpg">
+                <label><input type="radio" name="venue" value="public/assets/images/the-big-stage.webp">
                     <img src="public/assets/images/thumbs/the-big-stage.jpg" alt=""> The Big Stage</label>
                 <label><input type="radio" name="venue" value="public/assets/images/concert-red.jpeg">
                     <img src="public/assets/images/thumbs/concert-red.jpg" alt=""> West Coast</label>
-                <label><input type="radio" name="venue" value="public/assets/images/candy-stage.jpg">
+                <label><input type="radio" name="venue" value="public/assets/images/candy-stage.webp">
                     <img src="public/assets/images/thumbs/candy-stage.jpg" alt=""> Candy Stage</label>
-                <label><input type="radio" name="venue" value="public/assets/images/fourth-july.jpg">
+                <label><input type="radio" name="venue" value="public/assets/images/fourth-july.webp">
                     <img src="public/assets/images/thumbs/fourth-july.jpg" alt=""> Fourth of July</label>
-                <label><input type="radio" name="venue" value="public/assets/images/local-concert.jpg">
+                <label><input type="radio" name="venue" value="public/assets/images/local-concert.webp">
                     <img src="public/assets/images/thumbs/local-concert.jpg" alt=""> Rainy Day</label>
-                <label><input type="radio" name="venue" value="public/assets/images/northwest.jpg">
+                <label><input type="radio" name="venue" value="public/assets/images/northwest.webp">
                     <img src="public/assets/images/thumbs/northwest.jpg" alt=""> PNW Stage</label>
                 <label><input type="radio" name="venue" value="public/assets/images/red-rocks.jpg">
                     <img src="public/assets/images/thumbs/red-rocks.jpg" alt=""> Red Rocks</label>
-                <label><input type="radio" name="venue" value="public/assets/images/retro.jpg">
+                <label><input type="radio" name="venue" value="public/assets/images/retro.webp">
                     <img src="public/assets/images/thumbs/retro.jpg" alt=""> Retro Stage</label>
                 <label><input type="radio" name="venue" value="plain"><span class="plain"></span> Plain Dark</label>
             </div>
@@ -194,7 +195,8 @@
             <p id="edit-message" class="message" role="alert"></p>
             <p id="edit-help">Click a lane to add a note, and click a note to remove it. Drag a note to move it, or drag its
                 right edge to make it longer. Scroll to move through the song.<br>Keyboard: Space plays, <kbd>←</kbd>
-                <kbd>→</kbd> step, and <span id="edit-keys"></span> add or remove a note.</p>
+                <kbd>→</kbd> step, or with Shift make a note shorter or longer, and <span id="edit-keys"></span> add or
+                remove a note.</p>
             <p id="edit-status" class="unseen" role="status"></p>
         </section>
     </main>
@@ -211,7 +213,7 @@
             <p>Choose a music file (MP3, M4A, OGG or WAV), or a song saved from this game. Spotify and YouTube links
                 won't work. Nothing is uploaded: your songs stay in this browser.</p>
             <label>Music file (needed)<input type="file" name="music" accept="audio/*,.json" required></label>
-            <label>Sheet music of the same recording (optional, .mxl or .musicxml)<input type="file" name="sheet"
+            <label>Sheet music of the same song (optional, .mxl or .musicxml)<input type="file" name="sheet"
                     accept=".mxl,.musicxml,.xml"></label>
             <label id="add-part" hidden>Follow the notes of<select name="part"></select></label>
             <p id="add-message" class="message" role="alert"></p>
@@ -228,7 +230,7 @@
         </div>
         <button id="pause">Pause</button>
         <button id="quit" hidden>Quit</button>
-        <h1 id="countdown" role="status"></h1>
+        <p id="countdown" role="status"></p>
         <p id="judgement"></p>
         <div class="whole" id="meter" aria-hidden="true">
             <div class="ctr">

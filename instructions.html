@@ -5,13 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Tar Heel Hero</title>
+    <title>How to Play - Tar Heel Hero</title>
     <!-- Soft change from page to page. The browser looks for this before styles.css has loaded. -->
     <style>@view-transition { navigation: auto; }</style>
     <link rel="preload" href="public/assets/images/concert-red.jpeg" as="image">
-    <link rel="preload" href="public/assets/css/nightmare_hero_normal-webfont.woff" as="font" type="font/woff" crossorigin>
+    <link rel="preload" href="public/assets/fonts/nightmare_hero_normal-webfont.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="public/assets/fonts/odibee-sans.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="prefetch" href="public/assets/images/concert.jpeg">
-    <link href="https://fonts.googleapis.com/css?family=Odibee+Sans&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="public/assets/css/styles.css">
     <link rel="stylesheet" href="public/assets/css/instructions.css">
     <!-- remove for production -->
@@ -19,10 +19,10 @@
 </head>
 
 <body>
-    <div id="main-menu" class="main-menu">
+    <main id="main-menu" class="main-menu" tabindex="-1" autofocus>
         <ul class="serv">
             <li class="github"><a class="icon" href="https://github.com/austinbhale/Tar-Heel-Hero"
-                    aria-label="Code on GitHub"><img src="public/assets/images/GitHub-Mark-64px.png" alt=""></a></li>
+                    aria-label="Code on GitHub"><img src="public/assets/images/github.svg" alt=""></a></li>
             <li class="title">
                 <a href="./">
                     <h1 aria-label="Tar Heel Hero">TaR HeeL HeRO</h1>
@@ -92,8 +92,9 @@
             <ul class="tips">
                 <li>You can also tap the lanes, or use a game controller or an adaptive switch.</li>
                 <li>Ten notes in a row double your points, 20 triple them and 30 give you four times as many.</li>
-                <li>Press Escape, or Start on a controller, to pause. On the pause and results screens, a controller's
-                    direction buttons move between the choices.</li>
+                <li>Press Escape, or Start on a controller, to pause.</li>
+                <li>In the menus, up and down on a controller go to another choice, left and right change it, and the
+                    other buttons press it.</li>
                 <li>The up and down arrow keys move the view closer or farther away.</li>
             </ul>
             <h3>Make It Easier</h3>
@@ -101,7 +102,8 @@
             <ul class="tips">
                 <li>Speed slows the song down for practice.</li>
                 <li>1-Column Mode works with one switch. It pauses by itself after ten seconds of missed notes, and the
-                    next press continues.</li>
+                    next press continues. Once it has been chosen, the site opens with Play ready for the first press.</li>
+                <li>You can play 1-Column Mode by ear: tap along with the beat. The other levels need sight.</li>
                 <li>The Plain Dark venue hides the picture behind the notes.</li>
                 <li>If the notes don't match what you hear, choose Tap to set under Keys and Timing. Wireless headphones
                     often need this.</li>
@@ -126,11 +128,13 @@
                 </li>
                 <li>“Dirty Gertie” and “Rockapalooza!” by Shane Ivers (<a
                         href="https://www.silvermansound.com">silvermansound.com</a>)</li>
+                <li>“Sáo Dizi Vinahouse” (in full “Liên Khúc Sáo Dizi Vinahouse 2026”) by Linh Hương Linux (<a
+                        href="https://archive.org/details/linhhuong-prior-art-lh26-diz-1001">archive.org</a>)</li>
                 <li>All of them are shared under the <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons
                         Attribution 4.0 license</a>. The sound files were only made smaller.</li>
             </ul>
         </div>
-    </div>
+    </main>
     <script type="module" src="public/assets/js/how-to-play.js"></script>
 </body>
 

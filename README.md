@@ -9,16 +9,21 @@ Guitar Hero inspired game designed to be accessible for all individuals!
 * Used Vanilla JS and HTML/CSS for the menu and additional game features.
 
 ### Run It
-You need [Node.js](https://nodejs.org) 22 or newer.
+You need [Node.js](https://nodejs.org) 22.15 or newer.
 
 ```
 npm ci          # once, to download the tools
 npm start       # play at http://127.0.0.1:5501, reload the page after a change
 npm test
-npm run build   # writes public/assets/js/bundle.js
+npm run build   # writes bundle.js, stage.js and how-to-play.js in public/assets/js
 ```
 
-The website serves `bundle.js`, so build and commit it with every change to the code.
+The website serves these three built files, so build and commit them with every change to the code.
+
+### Where Things Are
+* `src/`: the code. Each test is next to the file it tests.
+* `public/assets/`: styles, fonts, pictures, sounds and songs. Its `js` folder is built from `src/`.
+* `index.html` and `instructions.html`: the game and the How to Play page.
 
 ### Add a Song
 Choose **Add your own song** in the game and pick a music file. Sheet music (`.mxl` or `.musicxml`) is optional. The song stays in your browser.
@@ -35,7 +40,7 @@ To give a song to everyone who plays the game:
 Only publish recordings you are allowed to share, and add their credit under Music in `instructions.html`.
 
 ### Music
-The songs are by Kevin MacLeod ([incompetech.com](https://incompetech.com)) and Shane Ivers ([silvermansound.com](https://www.silvermansound.com)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The full credits are at the end of the How to Play page. The MIT license of this project does not cover them.
+The songs are by Kevin MacLeod ([incompetech.com](https://incompetech.com)), Shane Ivers ([silvermansound.com](https://www.silvermansound.com)) and Linh Hương Linux ([archive.org](https://archive.org/details/linhhuong-prior-art-lh26-diz-1001)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The full credits are at the end of the How to Play page. The MIT license of this project does not cover them.
 
 ### Gameplay Trailer
 [![Tar Heel Hero Gameplay](https://img.youtube.com/vi/xTvAktLgn-E/0.jpg)](https://www.youtube.com/watch?v=xTvAktLgn-E)
