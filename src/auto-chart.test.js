@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyse, makeChart, matchSheet } from '../public/assets/js/modules/auto-chart.js';
+import { analyse, makeChart, matchSheet } from './auto-chart.js';
 
 const RATE = 22050;
 

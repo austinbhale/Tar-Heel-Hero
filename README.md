@@ -15,10 +15,15 @@ You need [Node.js](https://nodejs.org) 22 or newer.
 npm ci          # once, to download the tools
 npm start       # play at http://127.0.0.1:5501, reload the page after a change
 npm test
-npm run build   # writes public/assets/js/bundle.js
+npm run build   # writes bundle.js and how-to-play.js in public/assets/js
 ```
 
-The website serves `bundle.js`, so build and commit it with every change to the code.
+The website serves these two built files, so build and commit them with every change to the code.
+
+### Where Things Are
+* `src/`: the code. Each test is next to the file it tests.
+* `public/assets/`: styles, fonts, pictures, sounds and songs. Its `js` folder is built from `src/`.
+* `index.html` and `instructions.html`: the game and the How to Play page.
 
 ### Add a Song
 Choose **Add your own song** in the game and pick a music file. Sheet music (`.mxl` or `.musicxml`) is optional. The song stays in your browser.

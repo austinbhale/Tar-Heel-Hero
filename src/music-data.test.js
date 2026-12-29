@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { exportSong, readChart, readSongFile } from '../public/assets/js/modules/music-data.js';
+import { exportSong, readChart, readSongFile } from './music-data.js';
 
 const root = new URL('../', import.meta.url);
 const chart = charts => ({ title: 'T', artist: 'A', beats: [0, 1], charts: { 1: [], 2: [], 3: [], 4: [], 5: [], ...charts } });

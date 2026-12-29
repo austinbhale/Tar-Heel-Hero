@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ignoreHeldKey, listenForLanes } from '../public/assets/js/modules/input.js';
+import { ignoreHeldKey, listenForLanes } from './input.js';
 
 // A pretend page with a pretend neck. `press` and `release` type a key, `log` tells what the game heard.
 function listen(t, { lanes = 3, onButton = false } = {}) {

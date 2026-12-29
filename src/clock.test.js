@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { SongClock } from '../public/assets/js/modules/clock.js';
+import { SongClock } from './clock.js';
 
 // Behaves like a browser's audio element: sound starts a little after play(), and the position may move in steps.
 class PretendAudio {

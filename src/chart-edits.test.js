@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addTaps, holdNote, moveNote, moveNotes, nextStep, snap, toggleNote } from '../public/assets/js/modules/chart-edits.js';
-import { toWav } from '../public/assets/js/modules/wav.js';
+import { addTaps, holdNote, moveNote, moveNotes, nextStep, snap, toggleNote } from './chart-edits.js';
+import { toWav } from './wav.js';
 
 const beats = [1, 1.5, 2, 2.6, 3.2]; // a tempo that slows down
 

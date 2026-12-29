@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Judge } from '../public/assets/js/modules/gameplay.js';
+import { Judge } from './gameplay.js';
 
 const everyBeat = count => Array.from({ length: count }, (_, i) => [i * 0.4, [i % 3]]);
 

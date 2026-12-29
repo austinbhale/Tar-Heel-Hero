@@ -1,13 +1,13 @@
 // The menu: choosing a song and settings, then starting a game or the editor.
-import { askForSong } from './modules/add-song.js';
-import { measureDelay } from './modules/calibrate.js';
-import { editSong } from './modules/editor.js';
-import { playGame, unlockSound } from './modules/game.js';
-import { topStats } from './modules/gameplay.js';
-import { START, buttonOf, ignoreHeldKey, isPlayKey, keyName, watchControllers } from './modules/input.js';
-import { isOwnSong, listSongs, loadSong, saveSong } from './modules/music-data.js';
-import { loadGuitar } from './modules/play-sound.js';
-import { settings, storeSettings } from './modules/settings.js';
+import { askForSong } from './add-song.js';
+import { measureDelay } from './calibrate.js';
+import { editSong } from './editor.js';
+import { playGame, unlockSound } from './game.js';
+import { topStats } from './gameplay.js';
+import { START, buttonOf, ignoreHeldKey, isPlayKey, keyName, watchControllers } from './input.js';
+import { isOwnSong, listSongs, loadSong, saveSong } from './music-data.js';
+import { loadGuitar } from './play-sound.js';
+import { settings, storeSettings } from './settings.js';
 
 const IMAGES = 'public/assets/images/';
 const element = id => document.getElementById(id);

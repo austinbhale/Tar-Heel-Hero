@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { deflateRawSync } from 'node:zlib';
 import { DOMParser } from 'linkedom';
-import { partNotes, readSheet } from '../public/assets/js/modules/sheet-music.js';
+import { partNotes, readSheet } from './sheet-music.js';
 
 globalThis.DOMParser = DOMParser;
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { usualDelay } from '../public/assets/js/modules/calibrate.js';
+import { usualDelay } from './calibrate.js';
 
 test('the usual delay is found, even with one wild tap', () => {
     const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 0.011, `${actual}`);

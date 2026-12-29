@@ -2,19 +2,19 @@
   "name": "tar-heel-hero",
   "version": "1.0.0",
   "description": "Rhythm-based game with a focus on accessibility.",
+  "private": true,
   "type": "module",
-  "main": "init.js",
   "scripts": {
-    "start": "esbuild public/assets/js/init.js --bundle --outfile=public/assets/js/bundle.js --servedir=. --serve=127.0.0.1:5501 --watch",
-    "build": "esbuild public/assets/js/init.js --bundle --minify --outfile=public/assets/js/bundle.js",
+    "start": "esbuild bundle=src/init.js how-to-play=src/how-to-play.js --bundle --format=esm --outdir=public/assets/js --servedir=. --serve=127.0.0.1:5501 --watch",
+    "build": "esbuild bundle=src/init.js how-to-play=src/how-to-play.js --bundle --format=esm --minify --outdir=public/assets/js",
     "test": "node --test"
   },
   "repository": {
     "type": "git",
-    "url": "Tar Heel Hero"
+    "url": "git+https://github.com/austinbhale/Tar-Heel-Hero.git"
   },
   "author": "Austin Hale",
-  "license": "ISC",
+  "license": "MIT",
   "devDependencies": {
     "esbuild": "^0.28.2",
     "linkedom": "^0.18.15",
