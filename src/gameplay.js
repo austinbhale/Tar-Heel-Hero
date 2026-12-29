@@ -43,6 +43,7 @@ export class Judge {
         note.error = Math.max(note.error, Math.abs(time - note.time));
         if (note.pressed.size < note.lanes.length) return 'partial';
         note.hit = true;
+        note.hitAt = time;
         this.hits++;
         const { multiplier } = this;
         this.score += ++this.streak * multiplier;

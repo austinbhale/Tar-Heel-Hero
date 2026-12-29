@@ -146,8 +146,12 @@ export class Stage {
         let usedTails = 0;
         for (const note of notes) {
             if (note.time > time + this.travel) break;
-            if ((note.hit && !note.holding) || note.time + note.hold < time - 0.25) continue;
-            const head = note.holding ? 1 : down(note.time);
+            const played = note.hit && !note.holding && note.time <= time;
+            if (played || note.time + note.hold < time - 0.25) continue;
+            // A press never makes a note jump. It glides on into its ring, or back to it when the press was late.
+            const due = down(note.time);
+            const turn = 1 + (note.hitAt - note.time) / this.travel;
+            const head = note.hit ? Math.min(due, Math.max(1, 2 * turn - due)) : due;
             for (const lane of note.lanes) {
                 this.place(this.notes, usedNotes++, this.noteShape, lane).position.copy(this.point(lane + 0.5, head)).y += 0.1;
                 if (note.hold) this.stretch(this.place(this.tails, usedTails++, this.tailShape, lane), lane, head, Math.max(0, down(note.time + note.hold)));

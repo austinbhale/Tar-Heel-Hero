@@ -70,7 +70,7 @@ export function laneOf({ key, code }, keys, lanes) {
 export function listenForLanes({ lanes, keys, buttons, stage, onDown, onUp, onPause }) {
     const held = new Map();
     const stop = new AbortController();
-    const on = (target, type, handler) => target.addEventListener(type, handler, { signal: stop.signal });
+    const on = (target, type, handler) => target.addEventListener(type, handler, { signal: stop.signal, passive: false });
     const controllers = watchControllers();
 
     const press = (source, lane, moment, byKey = false) => {
@@ -102,6 +102,10 @@ export function listenForLanes({ lanes, keys, buttons, stage, onDown, onUp, onPa
     on(window, 'blur', letGo);
     on(stage.canvas, 'pointerdown', event => {
         if (event.button === 0) press(event.pointerId, lanes === 1 ? 0 : stage.laneAt(event), event.timeStamp);
+    });
+    // Quick taps would also select text under a magnifying glass. Styles alone do not stop Safari (webkit.org/b/296492).
+    on(stage.canvas, 'touchstart', event => {
+        if (stage.laneAt(event.changedTouches[0]) >= 0) event.preventDefault();
     });
     // Screen readers click without touching anything. They cannot point at a lane, so this is for one lane only.
     on(stage.canvas, 'click', event => {

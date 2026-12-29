@@ -84,8 +84,9 @@ function onFrame(moment) {
     const reach = neck.clientHeight - 38; // from the top to the middle of the ovals
     const place = at => Math.max(0, Math.min(1, 1 - (at - time) / travel)) * reach;
     for (const { note, ball } of falling) {
-        const head = note.holding ? reach : place(note.time);
-        ball.hidden = time < note.time - travel || time > note.time + note.hold + 0.2 || (note.hit && !note.holding);
+        const head = place(note.time);
+        const played = note.hit && !note.holding && note.time <= time;
+        ball.hidden = time < note.time - travel || time > note.time + note.hold + 0.2 || played;
         ball.style.top = `${head}px`;
         if (note.hold) ball.firstChild.style.height = `${head - place(note.time + note.hold)}px`;
     }
