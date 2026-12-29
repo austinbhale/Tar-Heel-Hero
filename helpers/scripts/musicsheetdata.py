@@ -1,6 +1,8 @@
 import re
+import sys
 import json
 
+# The game reads .mxl files itself now ("Add your own song"), so this is only for getting at the raw notes.
 # cancel the free trial by November
 # use musescore to download mxl sheet music files,
 # convert to xml files, then find the <duration> of each
@@ -9,8 +11,8 @@ import json
 # for double/triple notes check if x-distance is either 0 or 4.5 apart due to single vs double digit tabs
 
 def main():
-    # Change file path and check part for each xml file.
-    f = open('../sheet-music/avengers/avengers.xml', 'r')
+    # Give the xml file to read, and check part for each xml file: python musicsheetdata.py song.xml
+    f = open(sys.argv[1], 'r')
     fl = f.readlines()
 
     guitarId = "<part id=\"P1\">" # make sure this is the instrument you want
@@ -50,6 +52,8 @@ def main():
             elif "<step>" in line:
                 m = re.search(r'.*<step>(.+)</step>.*', line)
                 pitch = m.group(1)
+            elif "<rest" in line:
+                pitch = 0 # skipped below, or the rest would repeat the note before it
             elif "<duration>" in line:
                 m = re.search(r'.*<duration>([0-9]+)</duration>.*', line)
                 duration = m.group(1)
