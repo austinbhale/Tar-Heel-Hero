@@ -1,48 +1,49 @@
-var AudioContextFunc = window.AudioContext || window.webkitAudioContext;
-var audioContext = new AudioContextFunc();
-var player = new WebAudioFontPlayer();
-const toneFile = _tone_0300_LesPaul_sf2;
-player.loader.decodeAfterLoading(audioContext, `${toneFile}`);
-// Allow the pitch to hold for the entirety of keydown.
-for (var i = 0; i < toneFile.zones.length; i++) {
-    toneFile.zones[i].ahdsr = false;
+// Guitar tones for Guitar Mode. They come from another website, so they are fetched only when the mode is chosen.
+
+const SCRIPTS = [
+    'https://surikov.github.io/webaudiofont/npm/dist/WebAudioFontPlayer.js',
+    'https://surikov.github.io/webaudiofontdata/sound/0300_LesPaul_sf2.js',
+];
+const GUITAR = '_tone_0300_LesPaul_sf2';
+const NOTES = [50, 52, 53, 55, 57]; // D, E, F, G and A, one for each lane
+
+let context;
+let player;
+
+const addScript = src => new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = () => {
+        script.remove();
+        reject(new Error('The guitar sounds could not be downloaded. Check your connection, or play Song Mode.'));
+    };
+    document.head.append(script);
+});
+
+// Call this from a click, or the browser keeps the sound off.
+export async function loadGuitar() {
+    context ??= new (window.AudioContext || window.webkitAudioContext)();
+    context.resume();
+    if (player) return;
+    await Promise.all(SCRIPTS.map(addScript));
+    const loading = new window.WebAudioFontPlayer();
+    // Lets a note ring for as long as its key is held.
+    for (const zone of window[GUITAR].zones) zone.ahdsr = false;
+    loading.loader.decodeAfterLoading(context, GUITAR);
+    await new Promise(resolve => loading.loader.waitLoad(resolve));
+    player = loading;
 }
 
-module.exports = {
-    playTone: function (tone) {
-        this.stopTone(tone);
-        tone.envelope = player.queueWaveTable(audioContext, audioContext.destination, toneFile, 0, tone.key, 999, true);
-    },
-    stopTone: function (tone) {
-        if (tone.envelope) {
-            tone.envelope.cancel();
-            tone.envelope = null;
-        }
-    },
-    pitches: function () {
-        const octave = 4;
-        return {
-            pitchC: {
-                key: 12 * (octave + 1)
-            },
-            pitchD: {
-                key: 2 + 12 * octave
-            },
-            pitchE: {
-                key: 4 + 12 * octave
-            },
-            pitchF: {
-                key: 5 + 12 * octave
-            },
-            pitchG: {
-                key: 7 + 12 * octave
-            },
-            pitchA: {
-                key: 9 + 12 * octave
-            },
-            pitchB: {
-                key: 11 + 12 * octave
-            }
-        };
-    }
+const ringing = [];
+
+export function playTone(lane) {
+    if (context.state !== 'running') context.resume().catch(() => {}); // a phone call can stop it
+    stopTone(lane);
+    ringing[lane] = player.queueWaveTable(context, context.destination, window[GUITAR], 0, NOTES[lane], 999, true);
+}
+
+export function stopTone(lane) {
+    ringing[lane]?.cancel();
+    ringing[lane] = null;
 }

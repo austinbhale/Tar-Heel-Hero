@@ -2,10 +2,12 @@
   "name": "tar-heel-hero",
   "version": "1.0.0",
   "description": "Rhythm-based game with a focus on accessibility.",
+  "type": "module",
   "main": "init.js",
   "scripts": {
-    "start": "beefy .\\public\\assets\\js\\init.js --live",
-    "build": "browserify .\\public\\assets\\js\\init.js -o .\\public\\assets\\js\\bundle.js"
+    "start": "esbuild public/assets/js/init.js --bundle --outfile=public/assets/js/bundle.js --servedir=. --serve=127.0.0.1:5501 --watch",
+    "build": "esbuild public/assets/js/init.js --bundle --minify --outfile=public/assets/js/bundle.js",
+    "test": "node --test"
   },
   "repository": {
     "type": "git",
@@ -13,9 +15,12 @@
   },
   "author": "Austin Hale",
   "license": "ISC",
-  "dependencies": {},
   "devDependencies": {
-    "jquery": "^3.4.1",
-    "three": "^0.110.0"
+    "esbuild": "^0.28.2",
+    "linkedom": "^0.18.15",
+    "three": "^0.188.0"
+  },
+  "overrides": {
+    "htmlparser2": "^12.0.0"
   }
 }
