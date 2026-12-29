@@ -140,6 +140,11 @@ body>canvas {
     inset: 0;
     background: black;
     outline: none;
+}
+
+/* While playing, a touch is only a press. */
+body>canvas,
+.features {
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
