@@ -1,7 +1,7 @@
 // The note editor: a timeline of the song where notes are clicked in, dragged, or recorded by playing along.
 import { decode, RATE } from './add-song.js';
 import { analyse, makeChart } from './auto-chart.js';
-import { addTaps, holdNote, moveNote, moveNotes, nextStep, rowAt, snap, toggleNote } from './chart-edits.js';
+import { addTaps, holdNote, moveNote, moveNotes, nextStep, nextStop, rowAt, snap, toggleNote } from './chart-edits.js';
 import { SongClock } from './clock.js';
 import { LANE_COLORS, forgetStats } from './gameplay.js';
 import { keyName, laneOf, listenForLanes } from './input.js';
@@ -453,8 +453,8 @@ export async function editSong(song, { own, tryOut, lanes: difficulty, offset, k
             changeRows(toggleNote(rows(), time, lane));
         });
         else if (key === ' ') act(() => repeat || playOrStop());
-        else if (key === 'ArrowLeft') act(() => moveTo(nextStep(notes.beats, now, step(), -1)));
-        else if (key === 'ArrowRight') act(() => moveTo(nextStep(notes.beats, now, step(), 1)));
+        else if (key === 'ArrowLeft') act(() => moveTo(nextStop(rows(), notes.beats, now, step(), -1)));
+        else if (key === 'ArrowRight') act(() => moveTo(nextStop(rows(), notes.beats, now, step(), 1)));
         else if (key === 'Home') act(() => moveTo(0));
         else if (key === 'End') act(() => moveTo(duration));
     });

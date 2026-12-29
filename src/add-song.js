@@ -30,7 +30,10 @@ export async function decode(recording) {
     if (sound.duration > LONGEST) throw tooLong;
     const samples = sound.getChannelData(0);
     for (let channel = 1; channel < sound.numberOfChannels; channel++) {
-        sound.getChannelData(channel).forEach((value, i) => { samples[i] += value; });
+        const other = sound.getChannelData(channel);
+        // In a few files one side is the mirror image of the other, and the sum of the two would be silence.
+        const mirrored = other.reduce((total, value, i) => total + value * samples[i] + 0.4 * (value ** 2 + samples[i] ** 2), 0) < 0;
+        other.forEach((value, i) => { samples[i] += mirrored ? -value : value; });
     }
     return samples.map(value => value / sound.numberOfChannels);
 }
@@ -38,8 +41,15 @@ export async function decode(recording) {
 const makeCharts = candidates => Object.fromEntries(Object.keys(LEVELS).map(lanes => [lanes, makeChart(candidates, lanes)]));
 
 async function songFromMusic(music, sheet, part) {
-    const heard = analyse(await decode(music), RATE, sheet?.bpm);
-    const { candidates, sure } = sheet ? matchSheet(sheet.parts[part].notes, heard) : { candidates: heard.candidates, sure: true };
+    const samples = await decode(music);
+    let heard = analyse(samples, RATE);
+    let { candidates, sure } = sheet ? matchSheet(sheet.parts[part].notes, heard) : { candidates: heard.candidates, sure: true };
+    if (!sure && sheet.bpm) {
+        // The beat may have been misheard, and the sheet knows the tempo.
+        const again = analyse(samples, RATE, sheet.bpm);
+        const found = matchSheet(sheet.parts[part].notes, again);
+        if (found.sure) [heard, candidates, sure] = [again, found.candidates, true];
+    }
     const name = music.name.replace(/\.[^.]*$/, '').replaceAll('_', ' ');
     const [, artist, title] = name.match(/^(.+?) - (.+)$/) ?? [null, sheet?.artist ?? '', sheet?.title || name];
     return { song: { title, artist, beats: heard.beats, charts: makeCharts(candidates), candidates, audio: music }, sure };
@@ -51,7 +61,7 @@ async function songFromFile(file) {
     return { song, sure: true };
 }
 
-// Resolves with { song, sure }, or nothing when cancelled. sure is false if the sheet may not fit the recording.
+// Resolves with { song, sure }, or nothing when cancelled. sure is false if the sheet did not fit the recording and was not used.
 export function askForSong() {
     const [dialog, form, message, partChoice] = ['add-dialog', 'add-form', 'add-message', 'add-part'].map(id => document.getElementById(id));
     const { music, sheet: sheetFile, part } = form.elements;

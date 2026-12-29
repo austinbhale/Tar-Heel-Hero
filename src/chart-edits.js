@@ -28,6 +28,13 @@ export function nextStep(beats, time, step, direction) {
     return round(Math.max(0, timeOf(beats, next * step)));
 }
 
+// As nextStep, but it also stops at notes between the steps, as in swing.
+export function nextStop(rows, beats, time, step, direction) {
+    const next = nextStep(beats, time, step, direction);
+    const ahead = at => (at - time) * direction;
+    return rows.map(([at]) => at).filter(at => ahead(at) > SAME).reduce((a, b) => (ahead(b) < ahead(a) - SAME ? b : a), next);
+}
+
 export function toggleNote(rows, time, lane) {
     const row = rowAt(rows, time);
     if (!row) return inOrder([...rows, [round(time), [lane]]]);

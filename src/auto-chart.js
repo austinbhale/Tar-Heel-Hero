@@ -15,7 +15,14 @@ const DENSITY = {
 };
 const STRETCH = 6; // seconds of song that share one budget of notes, so quiet parts are not left empty
 const REST = 2; // seconds from the nearest written note after which the recording fills in
+const BREAK = 30; // how much better the notes must fit if the band played other bars than the sheet has
+const SURE = 9; // how far the best place for the sheet must stand out from all others
 const TEMPO_CHECK = 20; // seconds of song that must fit an even beat, one stretch after the other
+const SILENT = 0.01; // of the loudest moment. The end of a fade-out gets no notes
+const CLEARLY = 10; // decibels, which the ear takes for twice as loud
+const LETTING_GO = 0.25; // seconds between the end of a long note and the next note
+const SHORTEST_HOLD = 0.4;
+const MOST_HELD = STRETCH / 3; // seconds of every stretch that long notes may keep free of other notes
 
 const sum = values => values.reduce((total, value) => total + value, 0);
 const mean = values => sum(values) / (values.length || 1);
@@ -92,7 +99,40 @@ function findOnsets(samples, rate) {
     }
     const middle = mean(strength);
     const scale = spread(strength);
-    return { strength: strength.map(value => (value - middle) / scale), brightness, bass, perSecond: rate / HOP };
+    return { strength: strength.map(value => (value - middle) / scale), brightness, bass, perSecond: rate / HOP, loudest };
+}
+
+// How many seconds the tones that start at each of these moments ring on. A tone is a pitch that is clearly louder than
+// its neighbours. Drums hit all pitches at once, so they neither start one nor end it.
+function findRinging(samples, rate, loudest, times) {
+    // Decibels of every semitone from G3 to G7 in the short time that starts `shift` seconds after each moment.
+    const listen = (size, shift) => {
+        const transform = spectrum(size);
+        return times.map(time => {
+            const loudness = transform(samples, Math.round((time + shift) * rate));
+            return Array.from({ length: 49 }, (_, semitone) => {
+                const bin = 440 * 2 ** ((semitone - 14) / 12) * size / rate;
+                return 20 * Math.log10(Math.max(...loudness.subarray(Math.round(bin / 1.03), bin * 1.03 + 1)) / (loudest || 1) + 0.001);
+            });
+        });
+    };
+    const loud = listen(2048, 0);
+    const [before, after] = [listen(1024, -1024 / rate), listen(1024, 0.01)];
+    const clear = loud.map(row => row.map((value, i) => value - [-4, -3, -2, 2, 3, 4].map(d => row[i + d] ?? value).sort((a, b) => a - b)[3]));
+    const starts = loud.map((row, at) => row.flatMap((value, i) => (
+        Math.min(clear[at][i], clear[at + 1]?.[i] ?? 0, value - (loud[at - 1]?.[i] ?? value)) > CLEARLY ? [i] : [])));
+
+    return times.map((time, from) => {
+        const tones = starts[from];
+        if (!tones.length) return 0;
+        const main = tones.reduce((a, b) => (loud[from][b] > loud[from][a] ? b : a));
+        const sounds = at => tones.filter(i => clear[at]?.[i] > CLEARLY / 2 && loud[at][i] > loud[from][i] - CLEARLY).length >= tones.length / 2;
+        const struckAgain = at => mean(tones.map(i => after[at][i] - before[at][i])) > 0.8 * CLEARLY;
+        const tuneMoves = at => starts[at].some(i => i !== main && Math.abs(i - main) < 8 && loud[at][i] > loud[at][main]);
+        let to = from + 2;
+        while (to < times.length && (sounds(to) || sounds(to + 1)) && !struckAgain(to) && !tuneMoves(to)) to++;
+        return (times[to] ?? times.at(-1)) - time;
+    });
 }
 
 // Frames between beats: the delay at which the song best repeats itself.
@@ -110,7 +150,7 @@ function beatLag({ strength, perSecond }, sheetBpm) {
         const score = repeats(lag) * Math.exp(-0.5 * Math.log2(bpm / (sheetBpm || 120)) ** 2);
         if (score > bestScore) [best, bestScore] = [lag, score];
     }
-    if (sheetBpm) return best;
+    if (sheetBpm) return bestScore > -Infinity ? best : beatLag({ strength, perSecond });
     // Swing can repeat best after 3/4 of a beat, but only the true beat also repeats after two and four.
     const near = lag => Math.max(...[-2, -1, 0, 1, 2].map(off => repeats(Math.round(lag) + off)));
     const inBars = lag => near(lag) + near(2 * lag) + near(4 * lag);
@@ -128,7 +168,7 @@ function trackBeats({ strength, perSecond }, lag) {
     const score = new Float32Array(strength.length);
     const previous = new Int32Array(strength.length).fill(-1);
     for (let i = 0; i < score.length; i++) {
-        let best = 0;
+        let best = i < 2 * lag ? 0 : -Infinity; // a soft beginning has beats too
         for (let j = Math.max(0, i - 2 * lag); j <= i - Math.round(lag / 2); j++) {
             const total = score[j] - 100 * Math.log((i - j) / lag) ** 2;
             if (total > best) [best, previous[i]] = [total, j];
@@ -190,84 +230,148 @@ export function analyse(samples, rate, sheetBpm) {
         return [frame - 1, frame, frame + 1].reduce((best, i) => (onsets.strength[i] > onsets.strength[best] ? i : best), frame);
     };
     const strengthAt = time => Math.max(0, onsets.strength[loudestNear(time)] || 0);
-    const candidates = [];
-    for (let beat = 0; beat < beats.length - 1; beat += 0.25) {
+    // Swing, triplets and live players fall between the quarters of a beat, so a note goes where a sound clearly starts.
+    const heardNear = (beat, reach) => {
         const time = timeOf(beats, beat);
-        candidates.push({ time, strength: strengthAt(time) * emphasis(beat), pitch: onsets.brightness[loudestNear(time)] || 0 });
-    }
-    return { samples, rate, beats, strengthAt, candidates };
+        if (beat % 1 === 0) return time;
+        const [from, to] = [beat - reach, beat + reach].map(edge => Math.max(0, Math.ceil(timeOf(beats, edge) * onsets.perSecond)));
+        let best = from;
+        for (let frame = from; frame < to; frame++) if (onsets.strength[frame] > onsets.strength[best]) best = frame;
+        return onsets.strength[best] > Math.max(0.5, 2 * strengthAt(time)) ? best / onsets.perSecond : time;
+    };
+    const times = Array.from({ length: Math.max(0, beats.length - 1) * 4 }, (_, i) => heardNear(i / 4, 1 / 8));
+    const ringing = findRinging(samples, rate, onsets.loudest, times);
+    const isHeard = ({ time }) => samples.subarray(time * rate, (time + 0.25) * rate).some(value => Math.abs(value) > SILENT * onsets.loudest);
+    const candidates = times.map((time, i) => ({
+        time, strength: strengthAt(time) * emphasis(i / 4), pitch: onsets.brightness[loudestNear(time)] || 0, hold: ringing[i], heard: true,
+    })).filter(isHeard);
+    return { samples, rate, beats, strengthAt, heardNear, candidates };
 }
 
-// Lines sheet music up with the recording by trying every start and comparing onsets and pitches.
-// Long rests are filled from the recording. `sure` is false when a second position fits almost as well.
-// shortcut: assumes the band plays the score straight through, needs true alignment if a tempo-drifting song loses a beat
-export function matchSheet(notes, { samples, rate, beats, strengthAt, candidates }) {
+const better = (a, b) => (b.score > a.score ? b : a);
+
+// Goes through the recording beat by beat and finds the stretches of the sheet that are played, in their order. In between, the
+// band may play something else or leave bars out, but every such break has its price.
+function follow(size, length, fit) {
+    let best = { score: -Infinity };
+    // For every beat of the sheet: the best way to have just played the one before it, and to be in a break before it.
+    let playing = Array(size + 1).fill(best);
+    let resting = Array(size + 1).fill({ score: 0 }); // the recording can start in the middle of the sheet
+    for (let beat = 0; beat < length; beat++) {
+        const played = [{ score: -Infinity }];
+        const rested = [{ score: 0 }];
+        for (let row = 0; row < size; row++) {
+            const way = better({ ...resting[row], from: row, beat }, playing[row]);
+            const now = { ...way, to: row, score: way.score + fit(row, beat) };
+            if (row === size - 1 || beat === length - 1) best = better(best, now);
+            played.push(now);
+            rested.push([rested[row], beat ? resting[row + 1] : { score: -BREAK }, { score: now.score - BREAK, before: now }].reduce(better));
+        }
+        playing = played;
+        resting = rested;
+    }
+    const parts = [];
+    for (let part = better(best, resting[size]); part; part = part.before) if (part.to >= 0) parts.unshift(part);
+    return parts;
+}
+
+// Lines sheet music up with the recording: first the place, speed and key in which most notes start as written, then the bars
+// that the band added or left out. Long rests are filled from the recording. Without a clear place, only the recording counts.
+export function matchSheet(notes, { samples, rate, beats, strengthAt, heardNear, candidates }) {
     const size = 4096;
     const transform = spectrum(size);
-    const steps = 8;
-    const pitchClasses = Array.from({ length: beats.length * steps }, (_, i) => {
-        const loudness = transform(samples, Math.round(timeOf(beats, i / steps) * rate));
-        const classes = new Float32Array(12);
+    const pitchClasses = Array.from({ length: beats.length * 8 }, (_, i) => {
+        const loudness = transform(samples, Math.round(timeOf(beats, i / 8) * rate));
+        const classes = Array(12).fill(0);
         for (let bin = 15; bin < 370; bin++) classes[(Math.round(12 * Math.log2(bin * rate / size / 440)) + 129) % 12] += loudness[bin];
         const total = sum(classes) || 1;
         return classes.map(value => value / total);
     });
+    // Where a note starts, a sound jumps up and there is more of its pitch than just before.
+    const jumps = Array.from({ length: beats.length * 24 }, (_, i) => strengthAt(timeOf(beats, i / 24)));
+    const before = Math.ceil(size / rate / (beats.at(-1) - beats[0]) * pitchClasses.length); // so that the two do not overlap
+    const rises = pitchClasses.map((classes, i) => classes.map((value, pitch) => value - (pitchClasses[i - before]?.[pitch] ?? 1 / 12)));
+    const jumpAt = beat => jumps[Math.round(beat * 24)];
+    const riseAt = (beat, pitches, key) => {
+        const rise = rises[Math.round(beat * 8)];
+        let total = 0;
+        for (const pitch of pitches) total += rise[(pitch + key) % 12] ?? 0;
+        return total / pitches.length;
+    };
 
+    const chords = [...groupBy(notes, note => note.beat)].map(([beat, chord]) => (
+        { beat, pitches: chord.map(({ pitch }) => pitch), length: Math.max(...chord.map(({ length }) => length)) }));
     const fits = [];
     for (const stretch of [0.5, 1, 2]) {
         for (let start = -8; start < beats.length; start += 0.25 * stretch) {
-            let onset = 0;
-            let pitch = 0;
+            let jump = 0;
+            const rise = Array(12).fill(0); // in every key, because bands often play in another one than the sheet
             let inside = 0;
-            for (const note of notes) {
-                const beat = note.beat * stretch + start;
-                if (beat < 0 || beat >= beats.length - 1) continue;
-                onset += strengthAt(timeOf(beats, beat));
-                pitch += (pitchClasses[Math.round(beat * steps)]?.[note.pitch % 12] ?? 0) - 1 / 12;
+            for (const { beat, pitches } of chords) {
+                const at = beat * stretch + start;
+                if (at < 0 || at >= beats.length - 1) continue;
+                jump += jumpAt(at);
+                for (let key = 0; key < 12; key++) rise[key] += riseAt(at, pitches, key);
                 inside++;
             }
-            if (inside > notes.length * 0.6) fits.push({ stretch, start, onset, pitch });
+            if (inside > chords.length * 0.6) fits.push(...rise.map((total, key) => ({ stretch, start, key, jump, rise: total, score: 0 })));
         }
     }
-    if (!fits.length) return { candidates, sure: false };
-    const [onset, pitch] = ['onset', 'pitch'].map(key => {
-        const values = fits.map(fit => fit[key]);
-        return { middle: mean(values), scale: spread(values) };
-    });
-    for (const fit of fits) fit.score = (fit.onset - onset.middle) / onset.scale + (fit.pitch - pitch.middle) / pitch.scale;
-    fits.sort((a, b) => b.score - a.score);
-    const [best] = fits;
-    const rival = fits.find(fit => fit.stretch !== best.stretch || Math.abs(fit.start - best.start) > 0.5);
+    for (const what of ['jump', 'rise']) {
+        const values = fits.map(fit => fit[what]);
+        const [middle, scale] = [mean(values), spread(values)];
+        for (const fit of fits) fit.score += (fit[what] - middle) / scale;
+    }
+    const best = fits.reduce(better, { score: 0 });
+    if (best.score < SURE) return { candidates, sure: false };
 
-    const together = groupBy(notes, note => note.beat);
-    const written = [...together].map(([sheetBeat, chord]) => {
-        const beat = sheetBeat * best.stretch + best.start;
-        const time = timeOf(beats, beat);
-        const length = Math.max(...chord.map(note => note.length));
-        return {
-            time,
-            strength: (0.5 + strengthAt(time)) * emphasis(sheetBeat),
-            pitch: Math.max(...chord.map(note => note.pitch)),
-            hold: length >= 1.5 ? timeOf(beats, beat + length * best.stretch) - time : 0,
-        };
-    }).filter(({ time }) => time >= 0 && time < samples.length / rate);
+    const rows = []; // the chords of every beat
+    for (const chord of chords) {
+        const at = chord.beat * best.stretch + (best.start + 8) % 1;
+        (rows[Math.floor(at)] ??= []).push({ ...chord, into: at % 1 });
+    }
+    const onQuarters = jumps.filter((_, i) => i % 6 === 0);
+    const [usualJump, jumpScale, riseScale] = [mean(onQuarters), spread(onQuarters), spread(rises.flat())];
+    const fitOfRow = (row, beat) => sum((rows[row] ?? []).map(({ pitches, into }) => (
+        (jumpAt(beat + into) - usualJump) / jumpScale + riseAt(beat + into, pitches, best.key) / riseScale)));
+    const written = follow(rows.length, beats.length - 1, fitOfRow).flatMap(({ from, to, beat }) => (
+        rows.slice(from, to + 1).flatMap((row, i) => row.map(({ beat: sheetBeat, pitches, length, into }) => {
+            const time = heardNear(beat + i + into, best.stretch / 8);
+            return {
+                time,
+                strength: (0.5 + strengthAt(time)) * emphasis(sheetBeat),
+                pitch: Math.max(...pitches),
+                hold: length >= 1.5 ? timeOf(beats, beat + i + into + length * best.stretch) - time : 0,
+            };
+        }))));
     const between = candidates.filter(({ time, strength }) => strength > 0 && written.every(note => Math.abs(note.time - time) > REST));
-    return { candidates: [...written, ...between].sort((a, b) => a.time - b.time), sure: !rival || best.score - rival.score >= 1 };
+    return { candidates: [...written, ...between].sort((a, b) => a.time - b.time), sure: true };
 }
 
-// Picks the strongest notes for a difficulty and spreads them over its lanes: higher sounds go further right.
+// Picks the longest and then the strongest notes for a difficulty and spreads them over its lanes: higher sounds go further right.
 export function makeChart(candidates, lanes, busy = 1) {
     const { rate, gap } = DENSITY[lanes];
-    const closest = gap / busy - 1e-6;
     const picked = [];
-    const stretches = groupBy(candidates.filter(({ strength }) => strength > 0.2), ({ time }) => Math.floor(time / STRETCH));
+    // Every note keeps some time to itself. Returns false if part of it is taken.
+    const pick = (note, seconds) => {
+        const end = note.time + seconds - 1e-6;
+        const free = picked.every(other => note.time >= other.end || other.time >= end);
+        if (free) picked.push({ ...note, end });
+        return free;
+    };
+    // A long note in sheet music can have the melody above it, so only long notes heard in the recording go first.
+    const isLong = ({ hold = 0, heard }) => heard && hold >= SHORTEST_HOLD + LETTING_GO;
+    const stretches = groupBy(candidates.filter(note => note.strength > 0.2 || isLong(note)), ({ time }) => Math.floor(time / STRETCH));
     for (const stretch of stretches.values()) {
-        let left = Math.round(rate * busy * STRETCH);
+        let held = 0;
+        for (const note of stretch.filter(isLong).sort((a, b) => b.hold - a.hold)) {
+            const seconds = Math.min(note.hold, MOST_HELD);
+            if (held + seconds <= MOST_HELD && pick(note, Math.max(seconds, gap / busy))) held += seconds;
+        }
+        let left = Math.round(rate * busy * (STRETCH - held));
         for (const note of stretch.sort((a, b) => b.strength - a.strength)) {
-            if (!left) break;
-            if (picked.some(({ time }) => Math.abs(time - note.time) < closest)) continue;
-            picked.push(note);
-            left--;
+            if (left <= 0) break;
+            if (note.strength > 0.2 && pick(note, gap / busy)) left--;
         }
     }
     picked.sort((a, b) => a.time - b.time);
@@ -281,8 +385,8 @@ export function makeChart(candidates, lanes, busy = 1) {
         const pressed = [lane];
         if (lanes > 1 && strength > accent) pressed.push(lane + 1 < lanes ? lane + 1 : lane - 1);
         const row = [Math.round(time * 1000) / 1000, pressed.sort()];
-        const room = (picked[i + 1]?.time ?? Infinity) - time - 0.3;
+        const room = (picked[i + 1]?.time ?? Infinity) - time - LETTING_GO;
         const held = Math.round(Math.min(hold, room) * 100) / 100;
-        return held >= 0.5 ? [...row, held] : row;
+        return held >= SHORTEST_HOLD ? [...row, held] : row;
     });
 }

@@ -45,16 +45,17 @@ test('a written score becomes the notes that sound', async () => {
             <sound tempo="90"/>
             ${note('D', 4, 2)}<note><rest/><duration>1</duration></note>${note('E', 4, 1)}
             <note><grace/><pitch><step>B</step><octave>6</octave></pitch></note>
+            ${note('A', 5, 2, '<cue/>')}
             ${note('G', 4, 4)}${note('B', 4, 4, '<chord/>')}
-            <backup><duration>8</duration></backup><forward><duration>4</duration></forward>${note('D', 3, 4)}
+            <backup><duration>10</duration></backup><forward><duration>4</duration></forward>${note('D', 3, 4)}
         </measure></part></score-partwise>`], 'tune.musicxml'));
     assert.deepEqual([sheet.title, sheet.bpm, sheet.parts[0].name], ['Test & Tune', 90, 'Clarinet']);
     assert.deepEqual(sheet.parts[0].notes, [
         { beat: 0, length: 1, pitch: 60 },
         { beat: 1.5, length: 0.5, pitch: 62 },
         { beat: 2, length: 2, pitch: 48 },
-        { beat: 2, length: 2, pitch: 65 },
-        { beat: 2, length: 2, pitch: 69 },
+        { beat: 3, length: 2, pitch: 65 },
+        { beat: 3, length: 2, pitch: 69 },
     ]);
 });
 

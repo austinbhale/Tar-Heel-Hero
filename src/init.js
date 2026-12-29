@@ -110,7 +110,7 @@ element('add-song').addEventListener('click', () => attempt('', async () => {
     settings.song = song.id;
     await showSongs();
     saveSettings();
-    if (!added.sure) return `${song.title} was added, but the sheet music may not fit this recording. Check it with Edit notes.`;
+    if (!added.sure) return `${song.title} was added, but the sheet music does not seem to fit this recording, so the notes come from the recording alone.`;
     return kept ? `${song.title} was added. Press Play, or Edit notes to change it.`
         : `${song.title} was added until you close this page. This browser could not store it, so save a copy from Edit notes.`;
 }));

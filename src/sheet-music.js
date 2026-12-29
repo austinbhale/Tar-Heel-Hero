@@ -102,11 +102,12 @@ function readMeasures(part) {
                 const repeat = element.querySelector('repeat');
                 const ending = element.querySelector('ending');
                 if (repeat?.getAttribute('direction') === 'forward') bar.repeatStart = true;
-                if (repeat?.getAttribute('direction') === 'backward') bar.repeatEnd = Number(repeat.getAttribute('times')) || 2;
+                if (repeat?.getAttribute('direction') === 'backward') bar.repeatEnd = Math.min(99, Number(repeat.getAttribute('times')) || 2);
                 if (ending?.getAttribute('type') === 'start') endings = ending.getAttribute('number').split(/[ ,]+/).map(Number);
                 else if (ending) endingStops = true;
-            } else if (element.tagName === 'note' && !element.querySelector('grace, cue')) {
-                const step = element.querySelector('pitch > step')?.textContent;
+            } else if (element.tagName === 'note' && !element.querySelector('grace')) {
+                // A cue shows what somebody else plays meanwhile, so it only takes time.
+                const step = element.querySelector('cue') ? undefined : element.querySelector('pitch > step')?.textContent;
                 bar.items.push({
                     length,
                     pitch: step && 12 * (number(element, 'octave') + 1) + STEPS[step] + number(element, 'alter') + transpose,

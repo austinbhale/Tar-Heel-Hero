@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addTaps, holdNote, moveNote, moveNotes, nextStep, snap, toggleNote } from './chart-edits.js';
+import { addTaps, holdNote, moveNote, moveNotes, nextStep, nextStop, snap, toggleNote } from './chart-edits.js';
 import { toWav } from './wav.js';
 
 const beats = [1, 1.5, 2, 2.6, 3.2]; // a tempo that slows down
@@ -20,6 +20,12 @@ test('stepping always moves on, even from a time between steps', () => {
     assert.equal(nextStep(beats, 1.6, 1, 1), 2);
     assert.equal(nextStep(beats, 1.6, 1, -1), 1.5);
     assert.equal(nextStep(beats, 0, 1, -1), 0);
+});
+
+test('stepping also stops at notes between the steps', () => {
+    const rows = [[1, [0]], [1.33, [0]], [1.51, [0]], [2.6, [0]]];
+    assert.deepEqual([1, 1.33, 1.5, 2].map(time => nextStop(rows, beats, time, 1, 1)), [1.33, 1.5, 2, 2.6]);
+    assert.deepEqual([2, 1.5, 1.33].map(time => nextStop(rows, beats, time, 1, -1)), [1.5, 1.33, 1]);
 });
 
 test('a note can be added, joined into a chord and taken away again', () => {
