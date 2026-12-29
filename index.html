@@ -2,26 +2,12 @@
 <html lang="en">
 
 <head>
-    <!-- Global site tag (gtag.js) - Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-152712516-1"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-
-        function gtag() {
-            dataLayer.push(arguments);
-        }
-        gtag('js', new Date());
-
-        gtag('config', 'UA-152712516-1');
-    </script>
     <meta charset="UTF-8">
     <meta name="description" content="Accessible game">
     <meta name="keywords" content="music,game,guitar">
     <meta name="author" content="Austin Hale">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Tar Heel Hero</title>
-    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.10.1/css/all.css">
     <link href="https://fonts.googleapis.com/css?family=Odibee+Sans&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="public/assets/css/styles.css">
     <!-- remove for production -->
@@ -29,149 +15,214 @@
 </head>
 
 <body>
-    <!-- <div class="instructions-ctr hide" id="instructions-ctr">
-        <h1>How To Play</h1>
-        <p>These are the instructions.</p>
-    </div> -->
-    <div id="main-menu" class="main-menu">
+    <main id="main-menu" class="main-menu">
         <ul class="serv">
-            <li class="github"><a href="https://github.com/austinbhale/Tar-Heel-Hero"><img
-                        src="./public/assets/images/GitHub-Mark-64px.png" alt="Github"></a></li>
+            <li class="github"><a class="icon" href="https://github.com/austinbhale/Tar-Heel-Hero"
+                    aria-label="Code on GitHub"><img src="public/assets/images/GitHub-Mark-64px.png" alt=""></a></li>
             <li class="title">
-                <a href="/">
-                    <h1>TaR HeeL HeRO</h1>
+                <a href="./">
+                    <h1 aria-label="Tar Heel Hero">TaR HeeL HeRO</h1>
                 </a>
             </li>
-            <li class="instructionsBtn" id="instructions"><a href="instructions.html">
+            <li class="instructionsBtn"><a href="instructions.html">
                     <h2>How to Play?</h2>
                 </a></li>
         </ul>
-        <div class="content-ctr">
-            <h3 class="diff-title">Difficulty</h3>
+        <form class="content-ctr" id="options" autocomplete="off">
+            <h3 id="difficulty-title">Difficulty</h3>
             <hr>
-            <div class="difficulty-ctr">
-                <ul class="difficulty-list" id="difficulty-list">
-                    <li>
-                        <img class="guitar-img" src="public/assets/images/guitar.png" alt="">
-                        <p class="single-column-mode">1-Column Mode</p>
-                    </li>
-                    <li>
-                        <img class="guitar-img" src="public/assets/images/guitar.png" alt="">
-                        <p class="2-column-mode">2-Column Mode</p>
-                    </li>
-                    <li id="default-diff">
-                        <img class="guitar-img" src="public/assets/images/guitar.png" alt="">
-                        <p class="2-column-mode">Easy</p>
-                    </li>
-                    <li>
-                        <img class="guitar-img" src="public/assets/images/guitar.png" alt="">
-                        <p class="2-column-mode">Medium</p>
-                    </li>
-                    <li>
-                        <img class="guitar-img" src="public/assets/images/guitar.png" alt="">
-                        <p class="2-column-mode">Hard</p>
-                    </li>
-                </ul>
+            <div class="difficulty-list" role="radiogroup" aria-labelledby="difficulty-title">
+                <label><input type="radio" name="lanes" value="1">
+                    <img src="public/assets/images/guitar.png" alt=""><span>1-Column Mode</span></label>
+                <label><input type="radio" name="lanes" value="2">
+                    <img src="public/assets/images/guitar.png" alt=""><span>2-Column Mode</span></label>
+                <label><input type="radio" name="lanes" value="3" checked>
+                    <img src="public/assets/images/guitar.png" alt=""><span>Easy</span></label>
+                <label><input type="radio" name="lanes" value="4">
+                    <img src="public/assets/images/guitar.png" alt=""><span>Medium</span></label>
+                <label><input type="radio" name="lanes" value="5">
+                    <img src="public/assets/images/guitar.png" alt=""><span>Hard</span></label>
+            </div>
+            <div class="settings">
+                <label>Speed
+                    <select name="rate">
+                        <option value="0.5">50%</option>
+                        <option value="0.6">60%</option>
+                        <option value="0.75">75%</option>
+                        <option value="0.9">90%</option>
+                        <option value="1" selected>100%</option>
+                    </select></label>
             </div>
             <div class="song-ctr">
-                <h3>Song</h3>
+                <h3 id="song-title">Song</h3>
                 <hr>
                 <div class="row">
                     <div class="col">
-                        <ul class="song-list" id="song-list">
-                            <li id="default-song"><a>Random Song</a>
-                                <p>???</p>
-                            </li>
-                            <li><a>Come A Little Closer - Cage the Elephant</a></li>
-                        </ul>
+                        <div class="song-list" id="song-list" role="radiogroup" aria-labelledby="song-title">
+                            <label><input type="radio" name="song" value="random" checked> Random Song</label>
+                        </div>
+                        <div class="song-actions">
+                            <button type="button" id="add-song">Add your own song</button>
+                            <button type="button" id="edit-song" disabled>Edit notes</button>
+                        </div>
                     </div>
                     <div class="col">
-                        <ul class="img-list">
-                            <div class="row">
-                                <div class="col" id="album-list">
-                                    <li id="default-img"><img src="./public/assets/images/random.jpg"
-                                            alt="Come a Little Closer"></li>
-                                    <li><img src="./public/assets/images/come-a-little-closer.jpg"
-                                            alt="Come a Little Closer"></li>
-                                    <!-- <li><img src="./public/assets/images/random.jpg"
-                                            alt="Come a Little Closer"></li> -->
-                                </div>
-                                <div class="col">
-                                    <h2>Top Stats</h2>
-                                    <hr class="stats-hr">
-                                    <div id="song-stats">
-                                        <p>Play now for stats!</p>
-                                    </div>
-                                </div>
+                        <div class="row">
+                            <div class="col cover"><img id="cover" src="public/assets/images/random.jpg" alt=""></div>
+                            <div class="col">
+                                <h2>Top Stats</h2>
+                                <hr class="stats-hr">
+                                <div id="song-stats" class="song-stats"></div>
                             </div>
-                        </ul>
+                        </div>
                     </div>
                 </div>
             </div>
-            <div class="venue-ctr">
-                <h3>Venue</h3>
+            <h3 id="venue-title">Venue</h3>
+            <hr>
+            <div class="venue-list" role="radiogroup" aria-labelledby="venue-title">
+                <label><input type="radio" name="venue" value="random" checked>
+                    <img src="public/assets/images/random.jpg" alt=""> Random</label>
+                <label><input type="radio" name="venue" value="public/assets/images/concert.jpeg">
+                    <img src="public/assets/images/thumbs/concert.jpg" alt=""> Debut Stage</label>
+                <label><input type="radio" name="venue" value="public/assets/images/the-big-stage.jpg">
+                    <img src="public/assets/images/thumbs/the-big-stage.jpg" alt=""> The Big Stage</label>
+                <label><input type="radio" name="venue" value="public/assets/images/concert-red.jpeg">
+                    <img src="public/assets/images/thumbs/concert-red.jpg" alt=""> West Coast</label>
+                <label><input type="radio" name="venue" value="public/assets/images/candy-stage.jpg">
+                    <img src="public/assets/images/thumbs/candy-stage.jpg" alt=""> Candy Stage</label>
+                <label><input type="radio" name="venue" value="public/assets/images/fourth-july.jpg">
+                    <img src="public/assets/images/thumbs/fourth-july.jpg" alt=""> Fourth of July</label>
+                <label><input type="radio" name="venue" value="public/assets/images/local-concert.jpg">
+                    <img src="public/assets/images/thumbs/local-concert.jpg" alt=""> Rainy Day</label>
+                <label><input type="radio" name="venue" value="public/assets/images/northwest.jpg">
+                    <img src="public/assets/images/thumbs/northwest.jpg" alt=""> PNW Stage</label>
+                <label><input type="radio" name="venue" value="public/assets/images/red-rocks.jpg">
+                    <img src="public/assets/images/thumbs/red-rocks.jpg" alt=""> Red Rocks</label>
+                <label><input type="radio" name="venue" value="public/assets/images/retro.jpg">
+                    <img src="public/assets/images/thumbs/retro.jpg" alt=""> Retro Stage</label>
+                <label><input type="radio" name="venue" value="plain"><span class="plain"></span> Plain Dark</label>
+            </div>
+            <details>
+                <summary>
+                    <h3>Keys and Timing</h3>
+                </summary>
                 <hr>
-                <div class="venue-list-ctr">
-                    <ul class="venue-list" id="venue-list">
-                        <li id="default-venue">
-                            <img src="./public/assets/images/random.jpg" alt="Random">
-                            Random
-                        </li>
-                        <li>
-                            <img src="./public/assets/images/concert.jpeg" alt="Debut Stage">
-                            Debut Stage
-                        </li>
-                        <li>
-                            <img src="./public/assets/images/the-big-stage.jpg" alt="The Big Stage">
-                            The Big Stage
-                        </li>
-                        <li>
-                            <img src="./public/assets/images/concert-red.jpeg" alt="West Coast">
-                            West Coast
-                        </li>
-                        <li>
-                            <img src="./public/assets/images/candy-stage.jpg" alt="West Coast">
-                            Candy Stage
-                        </li>
-                        <li>
-                            <img src="./public/assets/images/fourth-july.jpg" alt="West Coast">
-                            Fourth of July
-                        </li>
-                        <li>
-                            <img src="./public/assets/images/local-concert.jpg" alt="West Coast">
-                            Rainy Day
-                        </li>
-                        <li>
-                            <img src="./public/assets/images/northwest.jpg" alt="West Coast">
-                            PNW Stage
-                        </li>
-                        <li>
-                            <img src="./public/assets/images/red-rocks.jpg" alt="West Coast">
-                            Red Rocks
-                        </li>
-                        <li>
-                            <img src="./public/assets/images/retro.jpg" alt="West Coast">
-                            Retro Stage
-                        </li>
-                    </ul>
+                <p id="keys-help">To change a key, choose it here and then press the new key or a controller button.
+                    1-Column Mode accepts any key.</p>
+                <div class="key-buttons" id="keys" role="group" aria-describedby="keys-help"></div>
+                <p id="offset-help">If notes reach the rings before you hear them, which is common with wireless
+                    headphones, raise the sound delay.</p>
+                <div class="settings">
+                    <label>Sound delay
+                        <input type="range" name="offset" min="-200" max="500" step="5" value="0"
+                            aria-describedby="offset-help"></label>
+                    <output id="offset-value"></output>
+                    <button type="button" id="calibrate">Tap to set</button>
                 </div>
-            </div>
+            </details>
+            <p id="message" class="message" role="alert"></p>
             <div class="buttons">
-                <a id="play-btn" class="enter">Play Song Mode</a>
-                <a id="song-btn" class="enter">Play Guitar Mode</a>
+                <button id="play-btn" class="enter" value="song">Play Song Mode</button>
+                <button id="song-btn" class="enter" value="guitar">Play Guitar Mode</button>
             </div>
+        </form>
+    </main>
+    <section class="editor" id="editor" aria-label="Note editor" hidden>
+        <div class="bar">
+            <button id="edit-close">Back</button>
+            <input id="edit-title" class="title-field" maxlength="100" aria-label="Title" placeholder="Title">
+            <input id="edit-artist" maxlength="100" aria-label="Artist" placeholder="Artist">
+            <button id="edit-try">Try it</button>
+            <button id="edit-save" class="main">Save</button>
         </div>
-    </div>
-    <div class="features selectDisable" id="features">
+        <div class="bar">
+            <span class="tools">
+                <button class="icon" id="edit-play" aria-label="Play (Space)"><svg><use href="#i-play" /></svg></button>
+                <button class="icon" id="edit-record" aria-label="Record"><svg><use href="#i-record" /></svg></button>
+                <span id="edit-clock"></span>
+            </span>
+            <label>Difficulty
+                <select id="edit-difficulty">
+                    <option value="1">1-Column Mode</option>
+                    <option value="2">2-Column Mode</option>
+                    <option value="3">Easy</option>
+                    <option value="4">Medium</option>
+                    <option value="5">Hard</option>
+                </select></label>
+            <span class="tools" role="group" aria-label="Number of notes">
+                <button class="icon" id="edit-fewer" aria-label="Fewer notes"><svg><use href="#i-minus" /></svg></button>
+                <span id="edit-count"></span>
+                <button class="icon" id="edit-more" aria-label="More notes"><svg><use href="#i-plus" /></svg></button>
+            </span>
+            <label>Snap to
+                <select id="edit-step">
+                    <option value="1">Beats</option>
+                    <option value="0.5" selected>Half beats</option>
+                    <option value="0.25">Quarter beats</option>
+                </select></label>
+            <span class="tools end">
+                <button class="icon" id="edit-undo" aria-label="Undo (Ctrl+Z)"><svg><use href="#i-undo" /></svg></button>
+                <button class="icon" id="edit-redo" aria-label="Redo (Ctrl+Y)"><svg><use href="#i-undo" /></svg></button>
+                <details id="edit-menu" class="menu">
+                    <summary class="icon" aria-label="More choices"><svg><use href="#i-dots" /></svg></summary>
+                    <div>
+                        <label><input type="checkbox" id="edit-clicks" checked> Click sound on every note</label>
+                        <button id="edit-earlier">Move all notes earlier</button>
+                        <button id="edit-later">Move all notes later</button>
+                        <button id="edit-export">Save as a file</button>
+                        <button id="edit-delete">Delete song</button>
+                    </div>
+                </details>
+            </span>
+        </div>
+        <div class="overview">
+            <canvas id="edit-overview" aria-hidden="true"></canvas>
+            <input type="range" id="edit-position" min="0" step="any" aria-label="Position in the song">
+        </div>
+        <div class="timeline">
+            <canvas id="edit-timeline" tabindex="0" role="application" aria-label="Notes timeline"
+                aria-describedby="edit-help"></canvas>
+        </div>
+        <p id="edit-message" class="message" role="alert"></p>
+        <p id="edit-help">Click a lane to add a note, and click a note to remove it. Drag a note to move it, or drag its
+            right edge to make it longer. Scroll to move through the song.<br>Keyboard: Space plays, <kbd>←</kbd>
+            <kbd>→</kbd> step, and <span id="edit-keys"></span> add or remove a note.</p>
+        <p id="edit-status" class="unseen" role="status"></p>
+    </section>
+    <dialog id="calibration" aria-labelledby="calibration-title">
+        <h2 id="calibration-title">Tap Along</h2>
+        <p>Press any key, or tap the button, each time you hear a click.</p>
+        <p id="calibration-progress" role="status"></p>
+        <button type="button" id="calibration-tap" class="enter" autofocus>Tap</button>
+        <button type="button" id="calibration-cancel">Cancel</button>
+    </dialog>
+    <dialog id="add-dialog" aria-labelledby="add-title">
+        <form id="add-form">
+            <h2 id="add-title">Add Your Own Song</h2>
+            <p>Choose a music file (MP3, M4A, OGG or WAV), or a song saved from this game. Spotify and YouTube links
+                won't work. Nothing is uploaded: your songs stay in this browser.</p>
+            <label>Music file (needed)<input type="file" name="music" accept="audio/*,.json" required></label>
+            <label>Sheet music of the same recording (optional, .mxl or .musicxml)<input type="file" name="sheet"
+                    accept=".mxl,.musicxml,.xml"></label>
+            <label id="add-part" hidden>Follow the notes of<select name="part"></select></label>
+            <p id="add-message" class="message" role="alert"></p>
+            <button>Add song</button>
+            <button type="button" id="add-cancel">Cancel</button>
+        </form>
+    </dialog>
+    <div class="features" id="features" hidden>
         <div class="game-features">
             <p id="score-ctr"><span id="score"></span></p>
             <hr>
             <p>Notes in a row: <span id="notes-in-row"></span></p>
+            <p>Multiplier: <span id="multiplier"></span></p>
         </div>
         <button id="pause">Pause</button>
-        <button id="quit">Quit</button>
-        <h1 id="countdown"></h1>
-        <div class="whole">
+        <button id="quit" hidden>Quit</button>
+        <h1 id="countdown" role="status"></h1>
+        <p id="judgement"></p>
+        <div class="whole" id="meter" aria-hidden="true">
             <div class="ctr">
                 <div class="ctr1">
                     <div class="filler" id="filler"></div>
@@ -185,27 +236,37 @@
             </div>
         </div>
     </div>
-    <div class="ending-screen-ctr" id="end-screen">
-        <div class="ending-screen">
-            <h1>You Rock!</h1>
-            <p class="star" id="star">
-            </p>
-            <h3>Final Score</h3>
-            <hr>
-            <h2 id="final-score"></h2>
-            <h3>Accuracy</h3>
-            <hr>
-            <h2 id="accuracy"></h2>
-            <h3>Highest Notes in a Row</h3>
-            <hr>
-            <h2 id="highest-notes"></h2>
+    <div class="ending-screen-ctr" id="end-screen" hidden>
+        <div class="ending-screen" role="dialog" aria-labelledby="end-title" aria-describedby="result">
+            <h1 id="end-title">You Rock!</h1>
+            <div id="result">
+                <p class="stars" id="star"></p>
+                <h3>Final Score</h3>
+                <hr>
+                <h2 id="final-score"></h2>
+                <h3>Accuracy</h3>
+                <hr>
+                <h2 id="accuracy"></h2>
+                <h3>Highest Notes in a Row</h3>
+                <hr>
+                <h2 id="highest-notes"></h2>
+            </div>
+            <button id="again">Play Again</button>
             <button id="return">Main Menu</button>
         </div>
     </div>
+    <svg hidden>
+        <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" /></symbol>
+        <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></symbol>
+        <symbol id="i-record" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="#ff4d4d" /></symbol>
+        <symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z" /></symbol>
+        <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 11h14v2H5z" /></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z" /></symbol>
+        <symbol id="i-undo" viewBox="0 0 24 24"><path d="M10 3 3 9l7 6v-4h4a4 4 0 0 1 0 8H8v2h6a6 6 0 0 0 0-14h-4z" /></symbol>
+        <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle
+                cx="19" cy="12" r="2" /></symbol>
+    </svg>
+    <script type="module" src="public/assets/js/bundle.js"></script>
 </body>
-<script src='https://surikov.github.io/webaudiofont/npm/dist/WebAudioFontPlayer.js'></script>
-<script src='https://surikov.github.io/webaudiofontdata/sound/0300_LesPaul_sf2.js'></script>
-<!-- Use init.js for development -->
-<script type="module" src="public/assets/js/bundle.js"></script>
 
 </html>

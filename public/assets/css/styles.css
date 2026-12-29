@@ -2,7 +2,104 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    overflow: auto;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* One look for everything you can use: a yellow outline on what is in use, a purple tint on what is pointed at,
+   solid purple on what is chosen. A card's radio button is invisible, so the card shows the outline. */
+:focus,
+label:has([type="radio"]:focus) {
+    outline: 3px solid gold;
+    outline-offset: 2px;
+}
+
+a,
+button,
+select,
+summary,
+label {
+    transition: background-color 0.2s;
+}
+
+@media (hover: hover) {
+
+    a:hover,
+    button:enabled:hover,
+    select:hover,
+    summary:hover,
+    label:has([type="radio"], [type="checkbox"]):hover {
+        background-color: #66339977;
+    }
+}
+
+button,
+select,
+input:not([type]) {
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    background: none;
+    cursor: pointer;
+}
+
+input:not([type]) {
+    cursor: text;
+}
+
+select {
+    color-scheme: dark;
+}
+
+/* Buttons with only an icon show their name when pointed at or reached with the keyboard. Screen readers say the same. */
+.icon {
+    position: relative;
+    display: inline-block;
+    border-radius: 0.3em;
+}
+
+.icon:hover::after,
+.icon:focus-visible::after {
+    content: attr(aria-label);
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 2;
+    padding: 0.1em 0.5em;
+    border: 1px solid #99badd;
+    border-radius: 0.3em;
+    background: black;
+    color: white;
+    font: 18px 'Odibee Sans', sans-serif;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.end .icon::after {
+    right: 0;
+    left: auto;
+}
+
+.icon svg {
+    display: block;
+    width: 1.3em;
+    height: 1.3em;
+    fill: currentColor;
+}
+
+.unseen {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: default;
 }
 
 a {
@@ -31,11 +128,22 @@ canvas {
     display: block;
 }
 
+body>canvas {
+    position: fixed;
+    inset: 0;
+    background: black;
+    outline: none;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
 .main-menu {
     display: block;
     height: 100%;
     width: 100%;
-    z-index: 1;
+    overflow: auto;
     background: url('../images/concert.jpeg');
     background-repeat: no-repeat;
     background-size: 100% 100%;
@@ -83,56 +191,317 @@ canvas {
     margin: 0 auto;
 }
 
-.difficulty-ctr {
-    display: flex;
-    justify-content: center;
-    margin-bottom: 30px;
+/* The radio button itself is invisible, its label shows what is chosen. */
+.difficulty-list input,
+.song-list input,
+.venue-list input {
+    position: absolute;
+    opacity: 0;
 }
 
-.difficulty-ctr ul {
-    display: flex;
-    justify-content: space-around;
-}
-
-.difficulty-list li {
+.difficulty-list label,
+.song-list label,
+.venue-list label {
+    position: relative;
     cursor: pointer;
 }
 
-.difficulty-list li p {
+.difficulty-list {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 15px;
+}
+
+.difficulty-list label {
+    flex: 1;
     text-align: center;
 }
 
-.difficulty-list li img {
+.difficulty-list img {
+    display: block;
+    max-width: 100%;
+    margin: 0 auto;
     visibility: hidden;
 }
 
-#default-diff {
-    color: #9564c5;
-}
-
-#default-diff img {
+.difficulty-list :checked~img {
     visibility: visible;
 }
 
-.guitar-img {
-    max-width: 100%;
-    height: auto;
+.difficulty-list :checked~span {
+    color: #b48ae0;
 }
 
-.instructions {
-    cursor: pointer;
+.settings {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 30px;
+    margin-bottom: 30px;
+}
+
+input[type="checkbox"] {
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.1em;
+    accent-color: #9564c5;
+}
+
+.settings input[type="range"] {
+    width: 220px;
+    vertical-align: middle;
+    accent-color: #9564c5;
+}
+
+select,
+.settings button,
+.song-actions button,
+.key-buttons button,
+.editor button,
+.editor summary,
+.editor input:not([type]),
+dialog button:not(.enter) {
+    padding: 0.1em 0.7em;
+    border: 0.1em solid #99badd;
+    border-radius: 0.3em;
+}
+
+.key-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 10px 0 30px;
+}
+
+.key-buttons .waiting {
+    background-color: #663399bb;
+}
+
+.editor {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 100%;
+    overflow: auto;
+    padding: 12px;
+    background: #120b1c;
+    color: #99badd;
+}
+
+.bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+}
+
+.bar .icon {
+    padding: 0.15em;
+}
+
+.bar input {
+    flex: 1 1 160px;
+    min-width: 0;
+}
+
+.bar .title-field {
+    flex-grow: 2;
+}
+
+.editor .main {
+    background-color: #663399;
+    color: white;
+}
+
+.editor .recording {
+    border-color: #ff4d4d;
+    background-color: #ff4d4d55;
+}
+
+.tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tools.end {
+    margin-left: auto;
+}
+
+#edit-clock {
+    min-width: 6.5em;
+    color: white;
+}
+
+#edit-count {
+    min-width: 3.8em;
+    text-align: center;
+}
+
+#edit-redo svg {
+    transform: scaleX(-1);
+}
+
+.menu {
     position: relative;
-    float: right;
+}
+
+.menu summary {
+    display: block;
+    list-style: none;
+}
+
+.menu summary::-webkit-details-marker {
+    display: none;
+}
+
+.menu[open] summary::after {
+    display: none;
+}
+
+.menu div {
+    position: absolute;
+    top: calc(100% + 6px);
     right: 0;
-    margin: 10px 20px;
+    z-index: 2;
+    display: grid;
+    gap: 8px;
+    width: max-content;
+    max-width: 90vw;
+    padding: 12px;
+    border: 1px solid #99badd;
+    border-radius: 0.3em;
+    background: black;
 }
 
-.hide {
-    display: none;
+.menu button {
+    text-align: left;
 }
 
-.features {
-    display: none;
+.overview,
+.timeline {
+    position: relative;
+    flex: none;
+    height: 44px;
+    border-radius: 0.3em;
+    background: black;
+}
+
+.timeline {
+    flex: 1 0 280px;
+}
+
+.overview canvas,
+.timeline canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 0.3em;
+}
+
+.timeline canvas {
+    touch-action: none;
+}
+
+/* The slider lies over a picture of the whole song, so only its thumb shows. */
+#edit-position {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 0.3em;
+    background: none;
+    cursor: pointer;
+}
+
+#edit-position::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 4px;
+    height: 44px;
+    border-radius: 2px;
+    background: white;
+}
+
+#edit-position::-moz-range-thumb {
+    width: 4px;
+    height: 44px;
+    border: none;
+    border-radius: 2px;
+    background: white;
+}
+
+kbd,
+#edit-keys {
+    color: white;
+    font: inherit;
+}
+
+dialog {
+    max-width: min(90vw, 600px);
+    margin: auto;
+    padding: 25px;
+    border: 0.1em solid #9564c5;
+    border-radius: 0.3em;
+    background-color: black;
+    color: #99badd;
+}
+
+dialog::backdrop {
+    background-color: rgb(0, 0, 0, 0.7);
+}
+
+dialog p,
+dialog label {
+    margin: 15px 0;
+}
+
+dialog input,
+dialog select {
+    display: block;
+    max-width: 100%;
+    margin: 7px 0 15px;
+    font: inherit;
+}
+
+dialog button {
+    margin-right: 10px;
+}
+
+::file-selector-button {
+    margin-right: 0.7em;
+    padding: 0.1em 0.7em;
+    border: 0.1em solid #99badd;
+    border-radius: 0.3em;
+    background: none;
+    color: #99badd;
+    font: inherit;
+    cursor: pointer;
+}
+
+#calibration-tap {
+    display: block;
+    width: 100%;
+    margin: 15px 0;
+    border-color: #00FF00;
+    color: #00FF00;
+}
+
+summary {
+    cursor: pointer;
+}
+
+summary h3 {
+    display: inline;
+}
+
+.message {
+    flex: none;
+    min-height: 1.5em;
+    color: gold;
+    text-align: center;
 }
 
 .game-features {
@@ -148,6 +517,7 @@ canvas {
     border: 0.1em solid #9564c5;
     font-size: 1.3em;
     word-wrap: break-word;
+    pointer-events: none;
 }
 
 #score-ctr {
@@ -160,14 +530,15 @@ canvas {
     width: 140px;
 }
 
-#return {
-    position: relative;
-    width: 50%;
+#return,
+#again {
+    min-width: 50%;
 }
 
 #pause,
 #quit,
-#return {
+#return,
+#again {
     text-transform: uppercase;
     cursor: pointer;
     padding-bottom: 0.3em;
@@ -176,7 +547,6 @@ canvas {
     box-sizing: border-box;
     text-decoration: none;
     text-align: center;
-    transition: all 0.2s;
     color: #99badd;
     letter-spacing: 1px;
     font-size: 1.2em;
@@ -189,14 +559,7 @@ canvas {
     top: 10px;
 }
 
-#pause:focus,
-#quit:focus,
-#return:focus {
-    outline: none;
-}
-
 #quit {
-    display: none;
     right: 10px;
     top: 110px;
 }
@@ -209,83 +572,87 @@ canvas {
     z-index: 1000;
     font-size: 24vw;
     text-shadow: -1px 0 #99badd, 0 1px #99badd, 1px 0 #99badd, 0 -1px #99badd;
+    pointer-events: none;
+}
+
+#judgement {
+    position: absolute;
+    bottom: 3%;
+    left: 50%;
+    transform: translateX(-50%);
+    color: white;
+    font-size: 2em;
+    text-shadow: 0 0 4px black, 0 0 8px black;
+    pointer-events: none;
 }
 
 #score,
 #notes-in-row,
 #multiplier {
     color: #99badd;
-    /* font-weight: bold; */
 }
 
-.song-ctr,
-.venue-ctr {
-    /* text-align: center; */
+.song-ctr {
     margin-bottom: 30px;
-    width: 100%;
-}
-
-.play-ctr {
-    text-align: center;
 }
 
 .song-list {
-    width: 100%;
+    position: relative;
     height: 200px;
-    overflow: hidden;
     overflow-y: scroll;
     background-color: rgba(128, 128, 128, 0.7);
 }
 
-.song-list li {
-    cursor: pointer;
+.song-list label {
+    display: block;
     padding: 5px;
-    border-bottom: solid black 1px;
-    border-top: solid black 1px;
-    color: rgb(0, 0, 0, 0.8);
+    border: solid black;
+    border-width: 1px 0;
+    color: white;
 }
 
-.song-list li:nth-child(1) {
+.song-list label:has(:checked),
+.venue-list label:has(:checked) {
     background-color: #663399bb;
 }
 
-.img-list {
-    display: table;
-    width: 100%;
-    overflow: hidden;
+.song-list label:has(:focus),
+.venue-list label:has(:focus) {
+    outline-offset: -3px;
+}
+
+.song-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.cover+.col h2 {
     text-align: center;
-    /* background-color: rgba(128, 128, 128, 0.7); */
 }
 
-.img-list li {
-    height: 100%;
-}
-
-.img-list li img {
+.cover img {
     width: 80%;
+    margin: 0 auto;
 }
 
 .song-list::-webkit-scrollbar,
-.venue-list-ctr::-webkit-scrollbar {
+.venue-list::-webkit-scrollbar {
     width: .4em;
     border-radius: 50%;
 }
 
 .song-list::-webkit-scrollbar-track,
-.venue-list-ctr::-webkit-scrollbar-track {
+.venue-list::-webkit-scrollbar-track {
     box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
-    -webkit-box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
     background-color: rgba(128, 128, 128, 0.7);
 }
 
 .song-list::-webkit-scrollbar-thumb,
-.venue-list-ctr::-webkit-scrollbar-thumb {
+.venue-list::-webkit-scrollbar-thumb {
     background-color: darkgrey;
     outline: 1px solid slategrey;
-}
-
-#venue-select {
-    width: 80%;
 }
 
 .row {
@@ -330,41 +697,29 @@ canvas {
     }
 }
 
-.venue-list-ctr {
-    overflow-x: auto;
-}
-
-/* ul */
 .venue-list {
-    list-style: none;
-    /* margin: 12px; */
-    display: inline-flex;
-    height: 200px;
-    background-color: rgba(128, 128, 128, 0.7);
-
-}
-
-/* li */
-.venue-list li {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    /* margin: 15px; */
-    width: 150px;
-    padding: 10px;
+    overflow-x: auto;
+    margin-bottom: 30px;
+}
+
+.venue-list label {
+    flex: 0 0 150px;
+    height: 200px;
+    padding: 25px 10px 10px;
     border: solid rgb(0, 0, 0, 0.8) 2px;
-    cursor: pointer;
-    color: rgb(0, 0, 0, 0.8);
+    background-color: rgba(128, 128, 128, 0.7);
+    color: white;
+    text-align: center;
 }
 
-#default-venue {
-    background-color: #663399bb;
-}
-
-.venue-list li img {
-    width: 150px;
+.venue-list img,
+.venue-list .plain {
+    display: block;
+    width: 100%;
     height: 80px;
+    margin-bottom: 30px;
+    background: black;
 }
 
 hr {
@@ -390,14 +745,10 @@ hr {
     box-sizing: border-box;
     text-decoration: none;
     text-align: center;
-    transition: all 0.2s;
 }
 
-.enter:hover {
-    background-color: #663399bb;
-}
-
-#play-btn {
+#play-btn,
+#practice {
     color: #00FF00;
     border-color: #00FF00;
 }
@@ -407,8 +758,7 @@ hr {
     border-color: #FF7F00;
 }
 
-#song-stats p {
-    text-align: left;
+.song-stats p {
     margin: 0 4px;
 }
 
@@ -419,30 +769,14 @@ hr {
 .stars {
     color: gold;
     font-size: 1.8em;
-    text-shadow: 1px black;
-    text-align: center !important;
-}
-
-@media all and (max-width:30em) {
-    .enter {
-        display: block;
-        margin: 0.2em auto;
-    }
-}
-
-#album-list li {
-    display: none;
-}
-
-#default-img {
-    display: block !important;
+    text-align: center;
 }
 
 /* meter bar */
 .whole {
     display: block;
     position: absolute;
-    right: 4%;
+    right: 10px;
     top: 36%;
     width: 150px;
     height: 50%;
@@ -451,6 +785,7 @@ hr {
     border-radius: 0.3em;
     border: 0.1em solid #99badd;
     word-wrap: break-word;
+    pointer-events: none;
 }
 
 .nums {
@@ -477,35 +812,28 @@ hr {
     background-repeat: no-repeat;
 }
 
-#onex {
-    padding-bottom: 0;
-    z-index: 1000;
-}
-
 #fourx {
     top: 0;
-    background: url("../images/blue-fire.png");
-    background-size: 0;
 }
 
 #threex {
     top: 30%;
-    background: url("../images/blue-fire.png");
-    background-size: 0;
 }
 
 #twox {
     top: 60%;
-    background: url("../images/blue-fire.png");
-    background-size: 0;
 }
 
 #onex {
     bottom: 0;
-    position: absolute;
-    display: block;
-    background: url("../images/blue-fire.png");
-    background-size: 100%;
+    padding-bottom: 0;
+}
+
+[data-multiplier="1"] #onex,
+[data-multiplier="2"] #twox,
+[data-multiplier="3"] #threex,
+[data-multiplier="4"] #fourx {
+    background: url("../images/blue-fire.png") 0 / 100%;
 }
 
 .ctr {
@@ -521,7 +849,6 @@ hr {
     bottom: 0;
     left: 0;
     border: solid 1px black;
-    /* background-color: #99badd; */
     background-color: #f907fc;
     background-image: linear-gradient(315deg, #f907fc 0%, #05d6d9 74%);
     border-radius: 1.5em;
@@ -534,15 +861,15 @@ hr {
 }
 
 .ending-screen-ctr {
-    display: none;
     position: absolute;
-    width: 100%;
-    height: 100%;
+    inset: 0;
+    overflow: auto;
 }
 
 .ending-screen {
     width: 50%;
-    height: 100%;
+    min-width: min(100%, 460px);
+    min-height: 100%;
     margin: 0 auto;
     background-color: rgba(0, 0, 0, 0.9);
     border-radius: 3em;
@@ -564,40 +891,48 @@ hr {
     margin-top: 10px;
 }
 
-.star {
-    color: gold;
+/* On smaller screens the meter would cover the last lane. The score box shows the multiplier too. */
+@media not all and (min-width: 1360px) and (min-aspect-ratio: 16 / 9) {
+    .whole {
+        display: none;
+    }
 }
 
-.selectDisable {
-    -webkit-user-select: none;
-    -khtml-user-select: none;
-    -moz-user-select: none;
-    -o-user-select: none;
-    user-select: none;
+@media (max-width: 700px) {
+    .content-ctr {
+        width: 100%;
+        padding: 15px;
+    }
+
+    .enter {
+        display: block;
+        width: 80%;
+        margin: 0.5em auto;
+    }
+
+    .game-features {
+        width: 45%;
+        padding: 10px;
+        font-size: 1em;
+    }
+
+    .editor {
+        font-size: 0.85em;
+    }
+
+    .bar {
+        gap: 8px;
+    }
+
+    /* Undo and More stay on the first line, next to Play. */
+    .bar > label,
+    .bar > [role="group"] {
+        order: 1;
+    }
 }
 
-#currNoteLine {
-    position: absolute;
-    left: 10%;
-    bottom: 0;
-    font-size: 2em;
-    color: white;
-}
-
-.video-container {
-    position: relative;
-    padding-bottom: 56.25%;
-    padding-top: 30px;
-    height: 0;
-    overflow: hidden;
-}
-
-.video-container iframe,
-.video-container object,
-.video-container embed {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
 }

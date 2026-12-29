@@ -1,0 +1,52 @@
+[
+    {
+        "id": "brightly-fancy",
+        "title": "Brightly Fancy",
+        "artist": "Kevin MacLeod"
+    },
+    {
+        "id": "dirty-gertie",
+        "title": "Dirty Gertie",
+        "artist": "Shane Ivers"
+    },
+    {
+        "id": "exhilarate",
+        "title": "Exhilarate",
+        "artist": "Kevin MacLeod"
+    },
+    {
+        "id": "galway",
+        "title": "Galway",
+        "artist": "Kevin MacLeod"
+    },
+    {
+        "id": "local-forecast",
+        "title": "Local Forecast",
+        "artist": "Kevin MacLeod"
+    },
+    {
+        "id": "metalmania",
+        "title": "Metalmania",
+        "artist": "Kevin MacLeod"
+    },
+    {
+        "id": "montauk-point",
+        "title": "Montauk Point",
+        "artist": "Kevin MacLeod"
+    },
+    {
+        "id": "motherlode",
+        "title": "Motherlode",
+        "artist": "Kevin MacLeod"
+    },
+    {
+        "id": "rockapalooza",
+        "title": "Rockapalooza!",
+        "artist": "Shane Ivers"
+    },
+    {
+        "id": "surf-shimmy",
+        "title": "Surf Shimmy",
+        "artist": "Kevin MacLeod"
+    }
+]

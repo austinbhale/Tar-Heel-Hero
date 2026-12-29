@@ -6,7 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Tar Heel Hero</title>
-    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.10.1/css/all.css">
     <link href="https://fonts.googleapis.com/css?family=Odibee+Sans&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="public/assets/css/styles.css">
     <link rel="stylesheet" href="public/assets/css/instructions.css">
@@ -17,75 +16,64 @@
 <body>
     <div id="main-menu" class="main-menu">
         <ul class="serv">
-            <li class="github"><a href="https://github.com/austinbhale/Tar-Heel-Hero"><img
-                        src="./public/assets/images/GitHub-Mark-64px.png" alt="Github"></a></li>
+            <li class="github"><a class="icon" href="https://github.com/austinbhale/Tar-Heel-Hero"
+                    aria-label="Code on GitHub"><img src="public/assets/images/GitHub-Mark-64px.png" alt=""></a></li>
             <li class="title">
-                <a href="/">
-                    <h1>TaR HeeL HeRO</h1>
+                <a href="./">
+                    <h1 aria-label="Tar Heel Hero">TaR HeeL HeRO</h1>
                 </a>
             </li>
-            <li class="instructionsBtn" id="instructions"><a href="/">
-                    <h2>MaiN MeNu</h2>
+            <li class="instructionsBtn"><a href="./">
+                    <h2 aria-label="Main menu">MaiN MeNu</h2>
                 </a></li>
         </ul>
         <div class="content-ctr">
-            <h3>Instructions</h3>
+            <h3>How to Play</h3>
             <hr>
+            <p id="hint" class="hint" role="status">Press a key, or click its oval, when a note reaches it. Try it here:</p>
+            <div class="neck" id="neck">
+                <div class="lane"><button class="oval">A</button></div>
+                <div class="lane"><button class="oval">S</button></div>
+                <div class="lane"><button class="oval">D</button></div>
+                <div class="lane"><button class="oval">F</button></div>
+                <div class="lane"><button class="oval">G</button></div>
+                <p id="judgement"></p>
+            </div>
+            <div class="buttons"><button id="practice" class="enter">Practice</button></div>
             <table class="table">
                 <tr>
                     <th>Difficulty</th>
                     <th>Speed</th>
-                    <th>Click or Press Keys</th>
+                    <th>Keys</th>
                 </tr>
                 <tr>
-                    <td>1-column</td>
+                    <td>1-Column Mode</td>
                     <td>Slowest</td>
-                    <td class="keys">
-                        <span>a</span>
-                    </td>
+                    <td class="ovals">Any key</td>
                 </tr>
                 <tr>
-                    <td>2-column</td>
+                    <td>2-Column Mode</td>
                     <td>Slowest</td>
-                    <td class="keys">
-                        <span>a</span>
-                        <span>s</span>
-                    </td>
+                    <td class="ovals"><span class="oval">A</span> <span class="oval">S</span></td>
                 </tr>
                 <tr>
                     <td>Easy</td>
                     <td>Slowest</td>
-                    <td class="keys">
-                        <span>a</span>
-                        <span>s</span>
-                        <span>d</span>
-                    </td>
+                    <td class="ovals"><span class="oval">A</span> <span class="oval">S</span> <span class="oval">D</span></td>
                 </tr>
                 <tr>
                     <td>Medium</td>
                     <td>Medium</td>
-                    <td class="keys">
-                        <span>a</span>
-                        <span>s</span>
-                        <span>d</span>
-                        <span>f</span>
-                    </td>
+                    <td class="ovals"><span class="oval">A</span> <span class="oval">S</span> <span class="oval">D</span> <span class="oval">F</span></td>
                 </tr>
                 <tr>
                     <td>Hard</td>
                     <td>Fastest</td>
-                    <td class="keys">
-                        <span>a</span>
-                        <span>s</span>
-                        <span>d</span>
-                        <span>f</span>
-                        <span>g</span>
-                    </td>
+                    <td class="ovals"><span class="oval">A</span> <span class="oval">S</span> <span class="oval">D</span> <span class="oval">F</span> <span class="oval">G</span></td>
                 </tr>
             </table>
-            <br>
-            <p class="note">The difference in difficulty changes the frequency of note generation.</p>
-            <br>
+            <p class="note">Harder levels have more notes. You can change every key under Keys and Timing on the main menu.
+            </p>
             <table class="table">
                 <tr>
                     <th>Song Mode</th>
@@ -96,16 +84,49 @@
                     <td>Play your own guitar notes!</td>
                 </tr>
             </table>
-            <br>
-            <h3>Gameplay</h3>
+            <ul class="tips">
+                <li>You can also tap the lanes, or use a game controller or an adaptive switch.</li>
+                <li>Ten notes in a row double your points, 20 triple them and 30 give you four times as many.</li>
+                <li>Press Escape, or Start on a controller, to pause. On the pause and results screens, a controller's
+                    direction buttons move between the choices.</li>
+                <li>The up and down arrow keys move the view closer or farther away.</li>
+            </ul>
+            <h3>Make It Easier</h3>
             <hr>
-            <div class="video-container">
-                <iframe width="100%" height="auto" src="https://www.youtube.com/embed/xTvAktLgn-E"
-                    frameborder="0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
-                    allowfullscreen></iframe>
-            </div>
+            <ul class="tips">
+                <li>Speed slows the song down for practice.</li>
+                <li>1-Column Mode works with one switch. It pauses by itself after ten seconds of missed notes, and the
+                    next press continues.</li>
+                <li>The Plain Dark venue hides the picture behind the notes.</li>
+                <li>If the notes don't match what you hear, choose Tap to set under Keys and Timing. Wireless headphones
+                    often need this.</li>
+            </ul>
+            <h3>Add Your Own Songs</h3>
+            <hr>
+            <ul class="tips">
+                <li>Choose Add your own song and pick a music file. The game finds the beat and writes the notes for
+                    every difficulty.</li>
+                <li>If you have the sheet music, add its .mxl or .musicxml file too. The notes then follow a real part,
+                    such as the guitar or the singer.</li>
+                <li>Edit notes opens the note editor: click to add or remove a note, drag to move it or make it longer, or
+                    record notes by playing along.</li>
+                <li>Songs stay in this browser and are never uploaded. Save as a file makes a copy that you can add on
+                    another computer.</li>
+            </ul>
+            <h3>Music</h3>
+            <hr>
+            <ul class="tips">
+                <li>“Brightly Fancy”, “Exhilarate”, “Galway”, “Local Forecast”, “Metalmania”, “Montauk Point”,
+                    “Motherlode” and “Surf Shimmy” by Kevin MacLeod (<a href="https://incompetech.com">incompetech.com</a>)
+                </li>
+                <li>“Dirty Gertie” and “Rockapalooza!” by Shane Ivers (<a
+                        href="https://www.silvermansound.com">silvermansound.com</a>)</li>
+                <li>All of them are shared under the <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons
+                        Attribution 4.0 license</a>. The sound files were only made smaller.</li>
+            </ul>
         </div>
     </div>
+    <script type="module" src="public/assets/js/how-to-play.js"></script>
 </body>
 
 </html>
