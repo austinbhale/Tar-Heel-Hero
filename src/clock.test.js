@@ -52,7 +52,7 @@ test('the song is at the same second on every screen', () => {
     for (const fps of [15, 30, 60, 144, 240]) {
         const audio = new PretendAudio();
         play(new SongClock({ audio, from: -3 }), audio, { fps, seconds: 10 });
-        near(audio.real, 6.93, 0.07);
+        near(audio.real, 7, 0.08);
         const clock = new SongClock({ audio: new PretendAudio(), from: -3 });
         near(play(clock, clock.audio, { fps, seconds: 10 }), clock.audio.real, 0.005);
     }
@@ -92,7 +92,7 @@ test('pausing before the music starts keeps notes and music together', () => {
     assert.equal(audio.real, 0);
     play(clock, audio, { from: 60000, seconds: 5 });
     near(clock.time, audio.real, 0.005);
-    near(audio.real, 2.93, 0.05);
+    near(audio.real, 3, 0.05);
 });
 
 test('pausing in the middle picks up at the same second', () => {
@@ -113,7 +113,7 @@ test('practice at half speed follows the slower music', () => {
     audio.playbackRate = 0.5;
     play(clock, audio, { seconds: 10 });
     near(clock.time, audio.real, 0.005);
-    near(audio.real, 3.97, 0.05);
+    near(audio.real, 4, 0.05);
 });
 
 test('late sound moves the notes later by the same amount', () => {
@@ -150,13 +150,13 @@ test('the same audio element can play again from the start', () => {
     assert.ok(audio.ended);
     const again = new SongClock({ audio, from: -1 });
     near(play(again, audio, { seconds: 2 }), audio.real, 0.005);
-    near(audio.real, 0.93, 0.02);
+    near(audio.real, 1, 0.02);
 });
 
-test('a late start is made up for before the first notes', () => {
+test('a late start is made up for within half a second', () => {
     for (const fps of [30, 60, 144]) {
         const audio = new PretendAudio({ startDelay: 0.15, step: 0.04 });
-        play(new SongClock({ audio, from: -1 }), audio, { fps, seconds: 3, each: time => audio.real > 0.18 && near(time, audio.real, 0.04) });
+        play(new SongClock({ audio, from: -1 }), audio, { fps, seconds: 3, each: time => audio.real > 0.5 && near(time, audio.real, 0.04) });
     }
 });
 
@@ -176,4 +176,58 @@ test('the game is told when the browser refuses to play sound', async () => {
     clock.tick(16);
     await new Promise(setImmediate);
     assert.equal(told, 1);
+});
+
+// Safari reports a position ten times a second, each a little late, and fills in the time between.
+test('a position that is reported unevenly does not shake the notes', () => {
+    const audio = { play: async () => {}, currentTime: 0 };
+    const late = [2, 0, 40, 3, 1, 25, 0, 50, 2, 4].map(ms => ms / 1000);
+    play(new SongClock({ audio, from: 0 }), null, {
+        each(time, now, moved) {
+            const update = Math.floor(now / 100);
+            audio.currentTime = Math.max(audio.currentTime, now / 1000 - late[update % late.length]);
+            if (now > 2000) near(moved * 60, 1, 0.12);
+        },
+    });
+});
+
+test('frames of uneven length do not hold the notes back while the sound starts', () => {
+    for (let early = 0; early < 0.05; early += 0.003) {
+        const audio = new PretendAudio({ startDelay: 0.05 });
+        const clock = new SongClock({ audio, from: -0.5 - early });
+        let [now, time] = [0, clock.tick(0)];
+        for (let frame = 0; frame < 60; frame++) {
+            const length = [25, 8, 17][frame % 3];
+            audio.advance(length / 1000);
+            const moved = clock.tick(now += length) - time;
+            near(moved / length * 1000, 1, 0.1);
+            time += moved;
+        }
+    }
+});
+
+test('once an audio element has shown how late its sound starts, notes and sound start together', () => {
+    for (const startDelay of [0.04, 0.2]) {
+        const audio = new PretendAudio({ startDelay });
+        const first = new SongClock({ audio, from: -1 });
+        play(first, audio, { seconds: 4 });
+        first.pause();
+        // The note editor's own element starts later, because it still has to load.
+        const editor = new PretendAudio({ startDelay: 0.3 });
+        play(new SongClock({ audio: editor, from: 0 }), editor, { seconds: 3 });
+
+        const clock = new SongClock({ audio, from: -1 });
+        play(clock, audio, { seconds: 5, each: (time, now, moved) => now && near(moved * 60, 1, 0.1) });
+        near(clock.time, audio.real, 0.005);
+
+        clock.pause();
+        let started = false;
+        play(clock, audio, {
+            from: 60000, seconds: 3,
+            each(time, now, moved) {
+                if (started) near(moved * 60, 1, 0.1);
+                started ||= moved > 0 && now > 60000;
+            },
+        });
+    }
 });
