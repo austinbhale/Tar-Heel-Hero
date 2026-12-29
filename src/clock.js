@@ -2,13 +2,15 @@
 // fills in between its updates, so notes move smoothly and arrive on the beat at any frame rate.
 
 const SLACK = 0.1; // seconds the notes may differ from the sound before they jump or wait
+const CALM = 0.5; // seconds to even out less than that. Positions are a little off, and following each one shakes the notes.
+let startDelay = 0.05; // seconds from play() to the first sound. Every start measures it for the next one.
 
 export class SongClock {
     // offset: seconds between the browser playing a sound and the player hearing it.
     // from: where to start. Negative values are a lead-in. Without audio, time simply runs.
     // onBlocked: called when the browser refuses to play sound before a click.
     constructor({ audio, rate = 1, offset = 0, from = 0, onBlocked = () => {} }) {
-        Object.assign(this, { audio, rate, onBlocked, delay: offset * rate, position: from, playing: false, unheard: 0 });
+        Object.assign(this, { audio, rate, onBlocked, delay: offset * rate, position: from, playing: false });
         if (audio) audio.currentTime = Math.max(0, from);
     }
 
@@ -20,7 +22,7 @@ export class SongClock {
     tick(now) {
         const step = Math.max(0, now - (this.last ?? now)) / 1000 * this.rate;
         const next = this.position + step;
-        const follow = this.audio && next >= 0 && !this.audio.ended;
+        const follow = this.audio && next >= -startDelay && !this.audio.ended;
         this.last = now;
         // If the sound is behind, the notes wait. They never run backwards.
         this.position = follow ? Math.max(this.position, this.nearSound(next, step)) : next;
@@ -29,19 +31,21 @@ export class SongClock {
 
     nearSound(position, step) {
         if (!this.playing) {
-            this.playing = true;
+            Object.assign(this, { playing: true, from: this.audio.currentTime, run: -step, drift: 0 });
             this.audio.play().catch(({ name }) => name === 'NotAllowedError' && this.onBlocked());
         }
+        this.run += step;
+        // Notes on their way arrive together with the sound, and notes that stood still wait for it.
+        if (this.run < startDelay) return Math.min(position, this.from + this.run + step - startDelay);
         const heard = this.audio.currentTime;
-        this.unheard += step;
         // Some browsers update the position only every few frames, so an unchanged value says nothing new.
-        if (heard !== this.heard) {
-            const drift = heard - position;
-            position += drift > SLACK ? drift : drift * (1 - Math.exp(-this.unheard / SLACK));
-            this.heard = heard;
-            this.unheard = 0;
-        }
-        return Math.min(position, heard + SLACK);
+        if (heard !== this.heard) this.drift = heard - position;
+        this.heard = heard;
+        const part = this.drift > SLACK ? this.drift : this.drift * (1 - Math.exp(-step / CALM));
+        this.drift -= part;
+        const time = Math.min(position + part, heard + SLACK);
+        if (this.run >= 2 && this.run - step < 2) startDelay = Math.min(0.3, this.run - (time - this.from));
+        return time;
     }
 
     pause() {
