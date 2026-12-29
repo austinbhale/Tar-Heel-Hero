@@ -72,7 +72,11 @@ async function attempt(message, work) {
 const soundAndKeys = () => ({ offset: fields.offset.value / 1000, keys: settings.keys, buttons: settings.buttons });
 
 async function play(options) {
-    while (await playGame({ ...chosenRun(), venue: chosenVenue(), ...soundAndKeys(), ...options }) === 'again');
+    try {
+        while (await playGame({ ...chosenRun(), venue: chosenVenue(), ...soundAndKeys(), ...options }) === 'again');
+    } finally {
+        menu.hidden = false;
+    }
 }
 
 form.addEventListener('change', () => {
@@ -89,11 +93,9 @@ form.addEventListener('submit', event => {
     attempt('Loading…', async () => {
         const id = fields.song.value === 'random' ? pick(songs)?.id : fields.song.value;
         const [song] = await Promise.all([loadSong(id), guitar && loadGuitar()]);
-        menu.hidden = true;
         try {
             await play({ song, guitar });
         } finally {
-            menu.hidden = false;
             showChoice();
             event.submitter?.focus();
         }
@@ -115,16 +117,11 @@ element('add-song').addEventListener('click', () => attempt('', async () => {
 
 element('edit-song').addEventListener('click', () => attempt('Loading…', async () => {
     const song = await loadSong(fields.song.value);
-    menu.hidden = true;
-    try {
-        const tryOut = (edited, lanes, from) => play({ song: edited, lanes, from });
-        settings.song = await editSong(song, { own: isOwnSong(song.id), tryOut, lanes: fields.lanes.value, ...soundAndKeys() }) ?? 'random';
-    } finally {
-        menu.hidden = false;
-        await showSongs();
-        saveSettings();
-        form.querySelector('[name=song]:checked').focus();
-    }
+    const tryOut = (edited, lanes, from) => play({ song: edited, lanes, from });
+    settings.song = await editSong(song, { own: isOwnSong(song.id), tryOut, lanes: fields.lanes.value, ...soundAndKeys() }) ?? 'random';
+    await showSongs();
+    saveSettings();
+    form.querySelector('[name=song]:checked').focus();
 }));
 
 element('calibrate').addEventListener('click', () => attempt('', async () => {

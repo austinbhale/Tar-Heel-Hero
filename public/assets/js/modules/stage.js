@@ -49,7 +49,7 @@ export class Stage {
         this.venue = new THREE.Mesh(new THREE.PlaneGeometry(55, 55), new THREE.MeshLambertMaterial({ visible: false }));
         this.venue.position.z = -BACK;
         this.scene.add(this.venue);
-        if (venue) this.showVenue(venue);
+        this.venueShown = venue && this.showVenue(venue);
 
         this.addNeck();
         this.addRings(labels);
@@ -63,17 +63,16 @@ export class Stage {
 
         this.resize = this.resize.bind(this);
         window.addEventListener('resize', this.resize);
-        document.body.prepend(this.canvas); // first, so that the score and buttons stay on top
         this.resize();
     }
 
     showVenue(url) {
         const smaller = { imageOrientation: 'flipY', resizeWidth: 2048, resizeQuality: 'high' };
-        new THREE.ImageBitmapLoader().setOptions(smaller).load(url, picture => {
+        return new THREE.ImageBitmapLoader().setOptions(smaller).loadAsync(url).then(picture => {
             this.venue.scale.set(1, picture.height / picture.width, 1);
             Object.assign(this.venue.material, { map: new THREE.CanvasTexture(picture), visible: true, needsUpdate: true });
             this.resize();
-        });
+        }, () => {}); // the game works without it
     }
 
     // A point on the neck: `across` counts rails from the left, `down` is 0 at the far end and 1 at the rings.

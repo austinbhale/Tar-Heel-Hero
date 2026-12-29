@@ -6,6 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Tar Heel Hero</title>
+    <!-- Soft change from page to page. The browser looks for this before styles.css has loaded. -->
+    <style>@view-transition { navigation: auto; }</style>
+    <link rel="preload" href="public/assets/images/concert-red.jpeg" as="image">
+    <link rel="preload" href="public/assets/css/nightmare_hero_normal-webfont.woff" as="font" type="font/woff" crossorigin>
+    <link rel="prefetch" href="public/assets/images/concert.jpeg">
     <link href="https://fonts.googleapis.com/css?family=Odibee+Sans&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="public/assets/css/styles.css">
     <link rel="stylesheet" href="public/assets/css/instructions.css">

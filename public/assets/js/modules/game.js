@@ -33,6 +33,7 @@ export async function playGame({ song, lanes, venue, guitar, rate, offset, keys,
     const judge = new Judge(song.charts[lanes].filter(([time]) => time >= from), lanes);
     const labels = lanes === 1 ? ['Any'] : keys.map(keyName);
     const stage = new Stage({ lanes, travel: LEVELS[lanes].travel, labels, venue });
+    await Promise.race([stage.venueShown, new Promise(resolve => setTimeout(resolve, 1000))]); // or the game would begin in the dark
     const clock = new SongClock({ audio: guitar ? null : audio, rate, offset: guitar ? 0 : offset, from: from - LEAD_IN, onBlocked: togglePause });
     const lastNote = judge.notes.reduce((last, { time, hold }) => Math.max(last, time + hold), 0);
     const listening = new AbortController();
@@ -152,6 +153,8 @@ export async function playGame({ song, lanes, venue, guitar, rate, offset, keys,
         stage.draw(clock.time, judge.notes, song.beats);
     }
 
+    document.body.prepend(stage.canvas); // first, so that the score and buttons stay on top
+    element('main-menu').hidden = true; // not before the stage is ready, or the screen would be empty for a moment
     element('features').hidden = false;
     element('pause').hidden = false;
     stage.canvas.focus();

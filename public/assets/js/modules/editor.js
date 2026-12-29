@@ -55,6 +55,7 @@ export async function editSong(song, { own, tryOut, lanes: difficulty, offset, k
     const wave = drawnWave(samples);
     const id = own ? song.id : `own-${Date.now()}`;
     const editor = document.getElementById('editor');
+    const page = editor.parentElement;
     const canvas = element('timeline');
     const audio = new Audio();
     const listening = new AbortController();
@@ -82,6 +83,12 @@ export async function editSong(song, { own, tryOut, lanes: difficulty, offset, k
     const snapped = time => Math.min(duration, snap(notes.beats, time, step()));
     const isTaken = (time, lane) => rowAt(rows(), time)?.[1].includes(lane);
     const say = text => { element('message').textContent = text; };
+    // The editor takes the menu's place under the same header, with a way back instead of How to Play.
+    const showEditor = open => {
+        editor.hidden = element('close').hidden = !open;
+        for (const id of ['options', 'how-to-play']) document.getElementById(id).hidden = open;
+        page.scrollTop = 0;
+    };
     const current = () => ({
         id, title: element('title').value.trim() || 'Untitled', artist: element('artist').value.trim(),
         beats: notes.beats, charts: notes.charts, audio: song.audio,
@@ -361,7 +368,7 @@ export async function editSong(song, { own, tryOut, lanes: difficulty, offset, k
     element('delete').hidden = !own;
     element('menu').open = false;
     say('');
-    editor.hidden = false;
+    showEditor(true);
     drawOverview();
     showDifficulty();
     canvas.focus();
@@ -420,7 +427,7 @@ export async function editSong(song, { own, tryOut, lanes: difficulty, offset, k
     });
 
     on(window, 'keydown', event => {
-        if (editor.hidden || input) return;
+        if (page.inert || input) return;
         const { key, target, shiftKey, repeat } = event;
         const letter = /^[a-z]$/i.test(key) ? key : event.code.slice(3); // Russian and similar keyboards type no Z
         const command = (event.ctrlKey || event.metaKey) && letter.toLowerCase();
@@ -473,13 +480,13 @@ export async function editSong(song, { own, tryOut, lanes: difficulty, offset, k
     });
     on(element('try'), 'click', async () => {
         stop();
-        editor.hidden = true;
+        page.inert = true;
         try {
             await tryOut({ ...current(), id: undefined }, lanes, now < duration - 5 ? now : 0);
         } catch (error) {
             say(error.message);
         }
-        editor.hidden = false;
+        page.inert = false;
         drawOverview(); // the screen may have been turned
         show();
         element('try').focus();
@@ -489,10 +496,16 @@ export async function editSong(song, { own, tryOut, lanes: difficulty, offset, k
         const close = answer => {
             stop();
             listening.abort();
-            editor.hidden = true;
+            showEditor(false);
+            // How to Play is now where Main menu was, and a double click must not open it.
+            const howToPlay = document.getElementById('how-to-play');
+            howToPlay.inert = true;
+            setTimeout(() => { howToPlay.inert = false; }, 500);
             resolve(answer);
         };
-        on(element('close'), 'click', async () => {
+        // The title leads to the menu as well.
+        for (const link of document.querySelectorAll('.serv [href="./"]')) on(link, 'click', async event => {
+            event.preventDefault();
             stop(); // keeps the notes recorded so far
             await saving;
             if (!changed || confirm('Leave without saving your changes?')) close(saved ? id : song.id);

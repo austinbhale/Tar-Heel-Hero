@@ -8,6 +8,11 @@
     <meta name="author" content="Austin Hale">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tar Heel Hero</title>
+    <!-- Soft change from page to page. The browser looks for this before styles.css has loaded. -->
+    <style>@view-transition { navigation: auto; }</style>
+    <link rel="preload" href="public/assets/images/concert.jpeg" as="image">
+    <link rel="preload" href="public/assets/css/nightmare_hero_normal-webfont.woff" as="font" type="font/woff" crossorigin>
+    <link rel="prefetch" href="public/assets/images/concert-red.jpeg">
     <link href="https://fonts.googleapis.com/css?family=Odibee+Sans&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="public/assets/css/styles.css">
     <!-- remove for production -->
@@ -24,8 +29,11 @@
                     <h1 aria-label="Tar Heel Hero">TaR HeeL HeRO</h1>
                 </a>
             </li>
-            <li class="instructionsBtn"><a href="instructions.html">
+            <li class="instructionsBtn"><a href="instructions.html" id="how-to-play">
                     <h2>How to Play?</h2>
+                </a>
+                <a href="./" id="edit-close" hidden>
+                    <h2 aria-label="Main menu">MaiN MeNu</h2>
                 </a></li>
         </ul>
         <form class="content-ctr" id="options" autocomplete="off">
@@ -127,69 +135,69 @@
                 <button id="song-btn" class="enter" value="guitar">Play Guitar Mode</button>
             </div>
         </form>
+        <section class="content-ctr editor" id="editor" aria-labelledby="editor-title" hidden>
+            <div class="bar">
+                <h3 id="editor-title">Edit Notes</h3>
+                <input id="edit-title" class="title-field" maxlength="100" aria-label="Title" placeholder="Title">
+                <input id="edit-artist" maxlength="100" aria-label="Artist" placeholder="Artist">
+                <button id="edit-try">Try it</button>
+                <button id="edit-save" class="main">Save</button>
+            </div>
+            <div class="bar">
+                <span class="tools">
+                    <button class="icon" id="edit-play" aria-label="Play (Space)"><svg><use href="#i-play" /></svg></button>
+                    <button class="icon" id="edit-record" aria-label="Record"><svg><use href="#i-record" /></svg></button>
+                    <span id="edit-clock"></span>
+                </span>
+                <label>Difficulty
+                    <select id="edit-difficulty">
+                        <option value="1">1-Column Mode</option>
+                        <option value="2">2-Column Mode</option>
+                        <option value="3">Easy</option>
+                        <option value="4">Medium</option>
+                        <option value="5">Hard</option>
+                    </select></label>
+                <span class="tools" role="group" aria-label="Number of notes">
+                    <button class="icon" id="edit-fewer" aria-label="Fewer notes"><svg><use href="#i-minus" /></svg></button>
+                    <span id="edit-count"></span>
+                    <button class="icon" id="edit-more" aria-label="More notes"><svg><use href="#i-plus" /></svg></button>
+                </span>
+                <label>Snap to
+                    <select id="edit-step">
+                        <option value="1">Beats</option>
+                        <option value="0.5" selected>Half beats</option>
+                        <option value="0.25">Quarter beats</option>
+                    </select></label>
+                <span class="tools end">
+                    <button class="icon" id="edit-undo" aria-label="Undo (Ctrl+Z)"><svg><use href="#i-undo" /></svg></button>
+                    <button class="icon" id="edit-redo" aria-label="Redo (Ctrl+Y)"><svg><use href="#i-undo" /></svg></button>
+                    <details id="edit-menu" class="menu">
+                        <summary class="icon" aria-label="More choices"><svg><use href="#i-dots" /></svg></summary>
+                        <div>
+                            <label><input type="checkbox" id="edit-clicks" checked> Click sound on every note</label>
+                            <button id="edit-earlier">Move all notes earlier</button>
+                            <button id="edit-later">Move all notes later</button>
+                            <button id="edit-export">Save as a file</button>
+                            <button id="edit-delete">Delete song</button>
+                        </div>
+                    </details>
+                </span>
+            </div>
+            <div class="overview">
+                <canvas id="edit-overview" aria-hidden="true"></canvas>
+                <input type="range" id="edit-position" min="0" step="any" aria-label="Position in the song">
+            </div>
+            <div class="timeline">
+                <canvas id="edit-timeline" tabindex="0" role="application" aria-label="Notes timeline"
+                    aria-describedby="edit-help"></canvas>
+            </div>
+            <p id="edit-message" class="message" role="alert"></p>
+            <p id="edit-help">Click a lane to add a note, and click a note to remove it. Drag a note to move it, or drag its
+                right edge to make it longer. Scroll to move through the song.<br>Keyboard: Space plays, <kbd>←</kbd>
+                <kbd>→</kbd> step, and <span id="edit-keys"></span> add or remove a note.</p>
+            <p id="edit-status" class="unseen" role="status"></p>
+        </section>
     </main>
-    <section class="editor" id="editor" aria-label="Note editor" hidden>
-        <div class="bar">
-            <button id="edit-close">Back</button>
-            <input id="edit-title" class="title-field" maxlength="100" aria-label="Title" placeholder="Title">
-            <input id="edit-artist" maxlength="100" aria-label="Artist" placeholder="Artist">
-            <button id="edit-try">Try it</button>
-            <button id="edit-save" class="main">Save</button>
-        </div>
-        <div class="bar">
-            <span class="tools">
-                <button class="icon" id="edit-play" aria-label="Play (Space)"><svg><use href="#i-play" /></svg></button>
-                <button class="icon" id="edit-record" aria-label="Record"><svg><use href="#i-record" /></svg></button>
-                <span id="edit-clock"></span>
-            </span>
-            <label>Difficulty
-                <select id="edit-difficulty">
-                    <option value="1">1-Column Mode</option>
-                    <option value="2">2-Column Mode</option>
-                    <option value="3">Easy</option>
-                    <option value="4">Medium</option>
-                    <option value="5">Hard</option>
-                </select></label>
-            <span class="tools" role="group" aria-label="Number of notes">
-                <button class="icon" id="edit-fewer" aria-label="Fewer notes"><svg><use href="#i-minus" /></svg></button>
-                <span id="edit-count"></span>
-                <button class="icon" id="edit-more" aria-label="More notes"><svg><use href="#i-plus" /></svg></button>
-            </span>
-            <label>Snap to
-                <select id="edit-step">
-                    <option value="1">Beats</option>
-                    <option value="0.5" selected>Half beats</option>
-                    <option value="0.25">Quarter beats</option>
-                </select></label>
-            <span class="tools end">
-                <button class="icon" id="edit-undo" aria-label="Undo (Ctrl+Z)"><svg><use href="#i-undo" /></svg></button>
-                <button class="icon" id="edit-redo" aria-label="Redo (Ctrl+Y)"><svg><use href="#i-undo" /></svg></button>
-                <details id="edit-menu" class="menu">
-                    <summary class="icon" aria-label="More choices"><svg><use href="#i-dots" /></svg></summary>
-                    <div>
-                        <label><input type="checkbox" id="edit-clicks" checked> Click sound on every note</label>
-                        <button id="edit-earlier">Move all notes earlier</button>
-                        <button id="edit-later">Move all notes later</button>
-                        <button id="edit-export">Save as a file</button>
-                        <button id="edit-delete">Delete song</button>
-                    </div>
-                </details>
-            </span>
-        </div>
-        <div class="overview">
-            <canvas id="edit-overview" aria-hidden="true"></canvas>
-            <input type="range" id="edit-position" min="0" step="any" aria-label="Position in the song">
-        </div>
-        <div class="timeline">
-            <canvas id="edit-timeline" tabindex="0" role="application" aria-label="Notes timeline"
-                aria-describedby="edit-help"></canvas>
-        </div>
-        <p id="edit-message" class="message" role="alert"></p>
-        <p id="edit-help">Click a lane to add a note, and click a note to remove it. Drag a note to move it, or drag its
-            right edge to make it longer. Scroll to move through the song.<br>Keyboard: Space plays, <kbd>←</kbd>
-            <kbd>→</kbd> step, and <span id="edit-keys"></span> add or remove a note.</p>
-        <p id="edit-status" class="unseen" role="status"></p>
-    </section>
     <dialog id="calibration" aria-labelledby="calibration-title">
         <h2 id="calibration-title">Tap Along</h2>
         <p>Press any key, or tap the button, each time you hear a click.</p>

@@ -8,6 +8,11 @@
     display: none !important;
 }
 
+/* Dark while a page or its picture loads. */
+html {
+    background: #120b1c;
+}
+
 /* One look for everything you can use: a yellow outline on what is in use, a purple tint on what is pointed at,
    solid purple on what is chosen. A card's radio button is invisible, so the card shows the outline. */
 :focus,
@@ -140,7 +145,8 @@ body>canvas {
 }
 
 .main-menu {
-    display: block;
+    display: flex;
+    flex-direction: column;
     height: 100%;
     width: 100%;
     overflow: auto;
@@ -277,15 +283,15 @@ dialog button:not(.enter) {
     background-color: #663399bb;
 }
 
+/* As wide as it can be, for the timeline, and down to the bottom of the screen. */
 .editor {
     display: flex;
+    flex: 1;
     flex-direction: column;
     gap: 12px;
-    height: 100%;
-    overflow: auto;
-    padding: 12px;
-    background: #120b1c;
-    color: #99badd;
+    width: 96%;
+    padding: 15px 20px;
+    margin-bottom: 12px;
 }
 
 .bar {
@@ -388,7 +394,13 @@ dialog button:not(.enter) {
 }
 
 .timeline {
-    flex: 1 0 280px;
+    flex: 1 0 230px;
+}
+
+@media (pointer: coarse) {
+    .timeline {
+        flex-basis: 280px;
+    }
 }
 
 .overview canvas,
