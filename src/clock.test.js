@@ -191,11 +191,31 @@ test('a position that is reported unevenly does not shake the notes', () => {
     });
 });
 
-test('once a device has shown how late its sound starts, notes and sound start together', () => {
+test('frames of uneven length do not hold the notes back while the sound starts', () => {
+    for (let early = 0; early < 0.05; early += 0.003) {
+        const audio = new PretendAudio({ startDelay: 0.05 });
+        const clock = new SongClock({ audio, from: -0.5 - early });
+        let [now, time] = [0, clock.tick(0)];
+        for (let frame = 0; frame < 60; frame++) {
+            const length = [25, 8, 17][frame % 3];
+            audio.advance(length / 1000);
+            const moved = clock.tick(now += length) - time;
+            near(moved / length * 1000, 1, 0.1);
+            time += moved;
+        }
+    }
+});
+
+test('once an audio element has shown how late its sound starts, notes and sound start together', () => {
     for (const startDelay of [0.04, 0.2]) {
-        const first = new PretendAudio({ startDelay });
-        play(new SongClock({ audio: first, from: -1 }), first, { seconds: 4 });
         const audio = new PretendAudio({ startDelay });
+        const first = new SongClock({ audio, from: -1 });
+        play(first, audio, { seconds: 4 });
+        first.pause();
+        // The note editor's own element starts later, because it still has to load.
+        const editor = new PretendAudio({ startDelay: 0.3 });
+        play(new SongClock({ audio: editor, from: 0 }), editor, { seconds: 3 });
+
         const clock = new SongClock({ audio, from: -1 });
         play(clock, audio, { seconds: 5, each: (time, now, moved) => now && near(moved * 60, 1, 0.1) });
         near(clock.time, audio.real, 0.005);
